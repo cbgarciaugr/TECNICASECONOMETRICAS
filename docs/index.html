@@ -383,7 +383,7 @@ o no aceptables tanto desde el punto de vista de la teoría económica
 <li><p><strong>Explotación</strong>: Si el modelo es aceptado, éste
 puede ser usado para la predicción y contrastar la permanencia de la
 estructura estimada.</p></li>
-</ol><aside class="ayuda ayuda-mapa"><div class="ayuda-cab"><span class="ayuda-tag">Mapa del curso</span><span class="ayuda-tit">Dónde se ve cada fase en el curso</span></div><div class="ayuda-cuerpo"><div class="tabla-wrap"><div class="tabla-wrap"><table><thead><tr><th>Fase</th><th>Dónde la trabajamos</th></tr></thead><tbody><tr><td>Especificación</td><td>Sesión 1 (modelo e hipótesis) y Prácticas 1 y 2</td></tr><tr><td>Estimación</td><td>Sesión 2 (MCO y máxima verosimilitud) y Práctica 1</td></tr><tr><td>Validación</td><td>Sesiones 3 y 4 (ajuste, contrastes, normalidad) y Prácticas 3 y 4</td></tr><tr><td>Explotación</td><td>Sesión 5 (contrastes de hipótesis, intervalos y predicción)</td></tr></tbody></table></div></div></div><div class="ayuda-pie"></div></aside>
+</ol><aside class="ayuda ayuda-mapa"><div class="ayuda-cab"><span class="ayuda-tag">Mapa del curso</span><span class="ayuda-tit">Dónde se ve cada fase en el curso</span></div><div class="ayuda-cuerpo"><div class="tabla-wrap"><div class="tabla-wrap"><table><thead><tr><th>Fase</th><th>Dónde la trabajamos</th></tr></thead><tbody><tr><td>Especificación</td><td>Sesión 1 (modelo e hipótesis) y Prácticas 1 y 2</td></tr><tr><td>Estimación</td><td>Sesión 2 (MCO y máxima verosimilitud) y Práctica 1</td></tr><tr><td>Validación</td><td>Sesiones 3 y 4 (ajuste, contrastes, normalidad) y Prácticas 3 y 4</td></tr><tr><td>Explotación</td><td>Sesión 5 (contrastes de hipótesis, intervalos y predicción) y Práctica 4</td></tr></tbody></table></div></div></div><div class="ayuda-pie"></div></aside>
 <h3 id="s0intro-componentes-de-un-modelo-econométrico">3. Componentes de
 un modelo econométrico</h3>
 <p>Los principales componentes de un modelo econométrico son:</p>
@@ -2616,7 +2616,7 @@ especialmente relevante en el modelo.</p>
 <span id="p1-cb13-12"><a aria-hidden="true" href="#p1-cb13-12" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div>
 <p>¿Encuentras algún patrón de comportamiento en los residuos? ¿A qué
 crees que puede deberse?</p><aside class="ayuda ayuda-interp"><div class="ayuda-cab"><span class="ayuda-tag">Cómo interpretarlo</span><span class="ayuda-tit">Qué buscar en los residuos</span></div><div class="ayuda-cuerpo"><ul><li>Los residuos de un buen modelo parecen «ruido»: sin tendencia ni ciclos.</li><li>Una forma sistemática (por ejemplo, una tendencia) sugiere que falta una variable relevante.</li><li>Compara también los dos modelos: ¿cambia el coeficiente de k al quitar A? ¿y el R²?</li></ul></div><div class="ayuda-pie"></div></aside>
-</section><section class="doc" id="p2" data-grupo="Prácticas"><div class="doc-etq">Práctica 2 (individual)</div><h1>Práctica 2: Variables dicotómicas (práctica individual)</h1><p class="meta">Catalina B. Garcia-García</p><aside class="ayuda ayuda-practica"><div class="ayuda-cab"><span class="ayuda-tag">Para la práctica</span><span class="ayuda-tit">Antes de empezar: carga los datos</span></div><div class="ayuda-cuerpo"><p>Esta práctica usa los mismos datos de Greene que la Práctica 1. Carga el archivo en una sesión nueva de R (con <code>greene8_3.xlsx</code> en tu carpeta de trabajo):</p><pre class="codigo"><code>library(readxl)
+</section><section class="doc" id="p2" data-grupo="Prácticas"><div class="doc-etq">Práctica 2 (individual)</div><h1>Práctica 2: Variables dicotómicas</h1><p class="meta">Catalina B. Garcia-García</p><aside class="ayuda ayuda-practica"><div class="ayuda-cab"><span class="ayuda-tag">Para la práctica</span><span class="ayuda-tit">Antes de empezar: carga los datos</span></div><div class="ayuda-cuerpo"><p>Esta práctica usa los mismos datos de Greene que la Práctica 1. Carga el archivo en una sesión nueva de R (con <code>greene8_3.xlsx</code> en tu carpeta de trabajo):</p><pre class="codigo"><code>library(readxl)
 datos = read_excel('greene8_3.xlsx')</code></pre><p><strong>Esta práctica es individual.</strong></p></div><div class="ayuda-pie"></div></aside><h2 id="p2-uso-de-variables-dicotómicas">Uso de variables
 dicotómicas</h2>
 <p>Los datos se refieren a Estados Unidos durante el período 1909-1949.
@@ -2695,7 +2695,7 @@ de cambio en renta per cápita.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\beta_3</annotation></semantics></math>
 Igual que en Log-Nivel: diferencia porcentual exacta entre los años que
 gobernaba el PP y los que no.</p>
-<aside class="ayuda ayuda-interp"><div class="ayuda-cab"><span class="ayuda-tag">Cómo interpretarlo</span><span class="ayuda-tit">Cuadro resumen para tus conclusiones</span></div><div class="ayuda-cuerpo"><div class="tabla-wrap"><div class="tabla-wrap"><table><thead><tr><th>Modelo</th><th>β̂₂ (renta)</th><th>β̂₃ (dummy gobierno)</th></tr></thead><tbody><tr><td>Nivel-Nivel</td><td>GWh por cada euro más de renta</td><td>Diferencia en GWh entre PP y resto</td></tr><tr><td>Log-Nivel</td><td>% aproximado por cada euro más de renta</td><td>% exacto = (e<sup>β̂₃</sup> − 1) × 100</td></tr><tr><td>Nivel-Log</td><td>GWh por un 1 % más de renta</td><td>Diferencia en GWh entre PP y resto</td></tr><tr><td>Log-Log</td><td>Elasticidad: % de cambio en el consumo por un 1 % más de renta</td><td>% exacto = (e<sup>β̂₃</sup> − 1) × 100</td></tr></tbody></table></div></div><p><strong>Para pensar:</strong> ¿cuál de las cuatro especificaciones te parece más razonable económicamente? Recuerda que el R² solo es comparable entre modelos con la <em>misma variable dependiente</em> (Nivel-Nivel con Nivel-Log; Log-Nivel con Log-Log).</p></div><div class="ayuda-pie"></div></aside></section><section class="doc" id="p4" data-grupo="Prácticas"><div class="doc-etq">Práctica 4</div><h1>Práctica 4</h1><p class="meta">Catalina Garcia · 2025-12-02</p><h2 id="p4-r-markdown">R Markdown</h2>
+<aside class="ayuda ayuda-interp"><div class="ayuda-cab"><span class="ayuda-tag">Cómo interpretarlo</span><span class="ayuda-tit">Cuadro resumen para tus conclusiones</span></div><div class="ayuda-cuerpo"><div class="tabla-wrap"><div class="tabla-wrap"><table><thead><tr><th>Modelo</th><th>β̂₂ (renta)</th><th>β̂₃ (dummy gobierno)</th></tr></thead><tbody><tr><td>Nivel-Nivel</td><td>GWh por cada euro más de renta</td><td>Diferencia en GWh entre PP y resto</td></tr><tr><td>Log-Nivel</td><td>% aproximado por cada euro más de renta</td><td>% exacto = (e<sup>β̂₃</sup> − 1) × 100</td></tr><tr><td>Nivel-Log</td><td>GWh por un 1 % más de renta</td><td>Diferencia en GWh entre PP y resto</td></tr><tr><td>Log-Log</td><td>Elasticidad: % de cambio en el consumo por un 1 % más de renta</td><td>% exacto = (e<sup>β̂₃</sup> − 1) × 100</td></tr></tbody></table></div></div><p><strong>Para pensar:</strong> ¿cuál de las cuatro especificaciones te parece más razonable económicamente? Recuerda que el R² solo es comparable entre modelos con la <em>misma variable dependiente</em> (Nivel-Nivel con Nivel-Log; Log-Nivel con Log-Log).</p></div><div class="ayuda-pie"></div></aside></section><section class="doc" id="p4" data-grupo="Prácticas"><div class="doc-etq">Práctica 4</div><h1>Práctica 4</h1><p class="meta">Catalina Garcia · 2026-12-21</p><h2 id="p4-r-markdown">Enunciado</h2>
 <p>La compañia SFX de New Orleans desea estudiar como se determinan los
 salarios de sus empleados en función de las características de los
 trabajadores, con el objetivo de responder a las reivindicaciones de los
@@ -2703,12 +2703,16 @@ sindicatos que denuncia la existencia de discriminación salarial por
 razones de genero. Para ello contamos con los datos de 49 trabajadores
 sobre sus salarios mensuales y otras características (fichero
 data7-2.csv). Las variables del conjunto de datos son las siguientes:
-WAGE = Wage rate per month\ EDUC = Years of education beyond 8th grade
-when hired\ EXPER = Number of years at the company\ AGE = Age of
-employee\ GENDER = 1 for male and 0 for female\ RACE = 1 For white, 0
-for non-white\ CLERICAL = 1 for clerical workers, 0 for others\ MAINT =
-1 for workers in maintenance and 0 for others\ CRAFTS =1 if employee was
-in crafts, 0 otherwise\ Control group is professionals.\</p>
+WAGE = Wage rate per month
+EDUC = Years of education beyond 8th grade when hired
+EXPER = Number of years at the company
+AGE = Age of employee
+GENDER = 1 for male and 0 for female
+RACE = 1 For white, 0 for non-white
+CLERICAL = 1 for clerical workers, 0 for others
+MAINT = 1 for workers in maintenance and 0 for others
+CRAFTS =1 if employee was in crafts, 0 otherwise
+Control group is professionals.\</p>
 <p>Se pide:\ En primer lugar, cargamos los datos:</p>
 <div class="sourceCode" id="p4-cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="p4-cb1-1"><a aria-hidden="true" href="#p4-cb1-1" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data7-2.csv"</span>, <span class="at">header =</span> <span class="cn">TRUE</span>, <span class="at">sep =</span> <span class="st">","</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
 <span id="p4-cb1-2"><a aria-hidden="true" href="#p4-cb1-2" tabindex="-1"></a><span class="fu">head</span>(datos)</span></code></pre></div>
