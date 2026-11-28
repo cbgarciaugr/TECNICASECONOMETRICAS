@@ -1,0 +1,173 @@
+---
+title: "Sesión 3: Explotación de los Resultados de Estimación. Análisis de la Varianza (ANOVA). Medidas de Ajuste y Diagnosis del Modelo. "
+author: "Catalina García García"
+bibliography: Referencias.bib
+output:
+  pdf_document:
+  html_document: default
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## 1. Bondad de ajuste: coeficientes de determinación y criterios de Akaike y Schwarz
+
+Una vez estimado el modelo lineal uniecuacional multiple, es decir, una
+vez obtenidas las estimaciones de $\beta$ y $\sigma^{2}$, el siguiente
+paso será estudiar la calidad de dichas estimaciones. Para ello, se
+presentan las siguientes medidas:
+
+-   El **coeficiente de determinación**: Se denota por $R^{2}$ y se define  como el porcentaje de variabilidad explicada por el modelo. Se obtendrá como el cociente entre la varianza explicada por la estimación y la total:
+
+$$R^{2} = \frac{SCE}{SCT} = 1 - \frac{SCR}{SCT}.$$ 
+donde: 
+$$SCR=y^{t}y - \widehat{\beta}^{t} X^{t} y$$ $$
+SCE=\widehat{\beta}^{t} X^{t} y - n \cdot \overline{Y}^{2}
+$$ $$
+SCT=y^{t} y - n \cdot \overline{Y}^{2}
+$$ Se presupone que el modelo tiene término independiente y, por tanto,
+se verifica que: $$SCT = SCE + SCR,$$
+
+Asi, el coeficiente de determinación varía entre 0 y 1, siempre que el
+modelo lineal tenga término independiente. Cuando la SCE es nula, el
+modelo no explica nada y el coeficiente de determinación, toma el valor
+0. Por otra parte, cuando la SCR es nula, el modelo explica el 100% de
+la varianza y, por tanto, el coeficiente de determinación toma el
+valor 1. Presenta el inconveniente de que el coeficiente de
+determinación aumenta a medida que se incluyen variables en el modelo
+aunque las variables incluidas no sean significativas. Por esta razón,
+el coeficiente de determinación no permite comparar modelos con distinto
+número de variables explicativas.
+
+-   El **coeficiente de determinación corregido**: El coeficiente de
+    determinación corregido, $\overline{R}^{2}$, viene a resolver este
+    problema del coeficiente de determinación. Dicho coeficiente mide el
+    porcentaje de variación de la variable dependiente (al igual que el
+    coeficiente de determinación) pero teniendo en cuenta el número de
+    variables incluidas en el modelo. Se define como:
+
+$$
+\overline{R}^{2} = 1 - (1 - R^{2}) \cdot \frac{n-1}{n-k}.
+$$ % %En cualquier caso, estas medidas de bondad del ajuste no deben de
+ser sobrevaloradas. Obtener un $R^{2}$ o $\overline{R}^{2}$ cercano a 1
+no indica que los resultados sean fiables, ya que, por ejemplo, puede
+ser que no se cumpla alguna de las hipótesis básicas y los resultados no
+ser válidos. Por tanto, estos indicadores han de ser considerados como
+una herramienta más a tener en cuenta dentro del análisis.
+
+-   **Otros criterios de información**
+
+El criterio de información de Akaike (AIC) y el bayesiano de Schwarz
+(BIC) son medidas de bondad alternativas que se obtienen a partir de la
+suma de cuadrados de los residuos y de un factor que penaliza la
+inclusión de parámetros ($k$=número de parámetros). Así, un modelo con
+mayor número de variables explicativas reducirá la suma de cuadrados de
+los residuos pero aumentará el factor de penalización. Utilizando estos
+criterios se escogería aquel modelo con un menor valor de AIC o BIC. $$
+    AIC = - 2 \cdot \mathfrak{L} + 2 \cdot k.
+$$ $$
+    BIC = - 2 \cdot \mathfrak{L}  + k \cdot \ln (n),
+$$ donde
+$\mathfrak{L} = - \frac{n}{2} \cdot \left( 1 + \ln (2 \cdot \pi) - \ln (n) \right) - \frac{n}{2} \cdot \ln (SCR).$
+
+
+
+
+## 2. Contraste de significación individual
+
+Una vez que hemos evaluado la calidad global del modelo mediante el coeficiente de determinación y los criterios de información (AIC y BIC), el siguiente paso consiste en analizar la significación individual de cada variable explicativa. Esto nos permite determinar qué coeficientes $\beta_j$ aportan información relevante para explicar la variable dependiente y cuáles podrían ser prescindibles. Mientras que $R^2$ y AIC/BIC nos informan sobre la bondad general del ajuste, los contrastes de hipótesis individuales, nos permiten evaluar si cada $\beta_j$ es estadísticamente distinto de cero, es decir, si la variable asociada contribuye de manera significativa al modelo. 
+
+En concreto, las hipotesis nula y alternativa del contraste de significación individual son:
+$$
+H_{0}: \beta_{i} = 0 \\
+H_{1}: \beta_{i} \neq 0
+$$
+
+El estadístico experimental viene dado por:
+
+$$
+\frac{\widehat{\beta}_{i}}{\sqrt{\hat{var}(\hat{\beta}_i)}} \sim t_{n-k}$$
+
+Rechazaremos $H_{0}$ si:
+
+$$
+\left| \frac{\widehat{\beta}_{i}}{\sqrt{\hat{var}(\hat{\beta}_i)}} \right|
+> t_{n-k}\left(1 - \frac{\alpha}{2}\right)
+$$
+
+
+## 3. Contraste de significación global
+
+Una vez evaluada la significación individual de cada coeficiente, resulta natural plantearse una pregunta más general: ¿el modelo en su conjunto explica de manera significativa la variable dependiente? Mientras que los contrastes individuales nos indican si cada variable aporta información relevante por separado, el contraste de significación global, analiza la contribución conjunta de todas las variables del modelo, proporcionando un marco estadístico para decidir si el modelo lineal completo es significativamente útil para explicar la variabilidad observada.
+
+En concreto, las hipótesis nula y alternativa del contraste de significación global son:
+
+$$
+H_{0}: \beta_{2} = \beta_{3} = \cdots = \beta_{k} = 0\\
+H_{1}: \exists \, \beta_{i} \neq 0
+$$
+
+En este caso el estadístico se reduce a:
+
+$$
+F_{exp} = \frac{\frac{SCE}{k-1}}{\frac{SCR}{n-k}} > F_{k-1,n-k}(1-\alpha)
+$$
+
+donde $SCE$ es la suma de cuadrados explicada y $SCR$ la suma de
+cuadrados de los residuos.
+
+La tabla ANOVA resume los cálculos:
+
+| Fuente de variación | Suma de cuadrados | Gl | Medias cuadráticas |
+|-------------------|-----------------|-----------------|-------------------|
+| Explicada | $SCE = \widehat{\beta}^t X^t y - n \overline{Y}^2$ | $k-1$ | $SCE/(k-1)$ |
+| Residuos | $SCR = y^t y - \widehat{\beta}^t X^t y$ | $n-k$ | $SCR/(n-k)$ |
+| Total | $SCT = y^t y - n \overline{Y}^2$ | $n-1$ |  |
+
+Teniendo en cuenta que $R^2=\frac{SCE}{SCT}$, Otra forma equivalente de expresar la región de rechazo es:
+
+$$
+\frac{\frac{R^{2}}{k-1}}{\frac{1 - R^{2}}{n-k}} > F_{k-1,n-k}(1-\alpha)
+$$
+
+
+## 4. Concepto de p-valor
+
+Otra forma de interpretar los contrastes de hipótesis es utilizar el concepto de *p valor*. Este valor es una probabilidad que indica cuál sería el menor nivel de significación que se tendría que elegir para rechazar la hipótesis nula, dada la realización muestral del estadístico.
+
+Si el contraste es **a dos colas**, el *valor-p* es dos veces el área de la realización muestral del estadístico en valor absoluto, en la distribución de éste bajo la hipótesis nula. Es decir:
+
+$$
+\text{valor-}p = 2 \, Pr(t_j > |t_j^m| \,/\, H_0)
+$$
+
+Si el contraste es **a una cola**, el *valor-p* es el área a la derecha de la realización muestral del estadístico en valor absoluto, en la distribución de éste bajo la hipótesis nula. Es decir:
+
+$$
+\text{valor-}p = Pr(t_j > t_j^m \,/\, H_0)
+$$
+
+En cualquier caso, a mayor *valor-p* menor la evidencia contra la hipótesis nula, y por el contrario, a menor *valor-p*, mayor evidencia contra la hipótesis nula.
+
+**Regla de decisión:**  
+Rechazar la hipótesis nula si el *valor-p* es menor que el nivel de significación elegido, y no rechazarla en caso contrario.
+
+## 5. Obtención de las medidas de bondad y contrastes de significación individual y global en R
+
+En R, una vez estimado el modelo con la función lm(), todos estos valores pueden obtenerse directamente a partir del objeto del modelo. 
+
+- El **coeficiente de determinación** $R^2$ y el **corregido** $\overline{R}^2$ se visualizan directamente al usar la función `summary(modelo)`, pero tambien se pueden extraer directamente con `summary(modelo)$r.squared` y `summary(modelo)$adj.r.squared` respectivamente. 
+
+- Las **sumas de cuadrados** necesarias para su definición teórica se extraen mediante `anova(modelo)` (que devuelve la suma explicada y la residual).
+
+- Los **criterios de información** se calculan usando las funciones `AIC(modelo)` y `BIC(modelo)`, que aplican la formulación basada en la verosimilitud del modelo ajustado y penalizan automáticamente por el número de parámetros estimados.
+
+- La **significación individual** de cada coeficiente se evalúa mediante los valores t y los correspondientes p-valores, que se obtienen con `summary(modelo)$coefficients`. Cada fila de la salida muestra el estimador del coeficiente, su error estándar, el estadístico t y el p-valor asociado al contraste.
+
+- La **significación global** del modelo, es decir, si al menos una de las variables explicativas tiene efecto sobre la variable dependiente, se evalúa mediante la prueba F. En R, el estadístico F y su p-valor se visualizan directamente en la función summary, pero tambien se pueden extraer con `summary(modelo)$fstatistic`.
+
+## 6. Referencias

@@ -1,0 +1,152 @@
+---
+title: "Practica 3"
+author: "Catalina Garcia"
+date: "2025-12-02"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+La compañia SFX de New Orleans desea estudiar como se determinan los
+salarios de sus empleados en función de las características de los
+trabajadores, con el objetivo de responder a las reivindicaciones de los
+sindicatos que denuncia la existencia de discriminación salarial por razones
+de genero. Para ello contamos con los datos de 49 trabajadores sobre sus
+salarios mensuales y otras características (fichero data7-2.csv). Las variables del conjunto de datos son las siguientes:
+    WAGE = Wage rate per month\\
+    EDUC = Years of education beyond 8th grade when hired\\
+    EXPER = Number of years at the company\\
+    AGE = Age of employee\\
+    GENDER = 1 for male and 0 for female\\
+    RACE = 1 For white, 0 for non-white\\
+    CLERICAL = 1 for clerical workers, 0 for others\\
+    MAINT = 1 for workers in maintenance and 0 for others\\
+    CRAFTS =1 if employee was in crafts, 0 otherwise\\
+    Control group is professionals.\\
+
+Se pide:\\
+En primer lugar, cargamos los datos:
+```{r}
+datos <- read.csv("data7-2.csv", header = TRUE, sep = ",", stringsAsFactors = FALSE)
+head(datos)
+```
+
+### PRIMERA PARTE:
+
+a. Analizar como estan determinadas las variables en relación a las unidades de
+medida y principales estadísticos.
+
+```{r}
+summary(datos) 
+```
+b.  Especificar un modelo de regresión para determinar los salarios en función de la educación, la experiencia y el genero.
+
+```{r}
+modelo=lm(WAGE~EDUC+EXPER+GENDER, data=datos)
+summary(modelo)
+```
+c.  Interpretar los coeficientes estimados.
+
+
+
+
+d. Interpreta la bondad del ajuste.
+
+
+
+
+e. Contrasta la significatividad conjunta de las variables explicativas del modelo.
+
+
+
+
+f. ¿Existe discriminación por razones de género?
+
+
+
+
+### SEGUNDA PARTE
+
+La dirección de la empresa no está conforme con las conclusiones y cree que a la
+hora de determinar el salario no se ha tenido en cuenta una variable
+fundamental como es el tipo de ocupación de cada empleado. En particular en
+esta empresa hay que distinguir entre empleados de taller, mantenimiento,
+administración y profesionales (variable control) Se pide:
+
+a. Definir la variable ocupación.
+
+
+
+
+b. Estimar el modelo incluyendo las nuevas variables definidas.
+
+```{r}
+modelo2=lm(WAGE~EDUC+EXPER+GENDER+CLERICAL+MAINT+CRAFTS, data=datos)
+summary(modelo2)
+```
+c. ¿Tiene razón la empresa cuando afirma que la ocupación es una variable significativa en la determinación de los salarios?
+
+
+
+
+d. Según la conclusión obtenida en el apartado anterior ¿Cuáles son las propiedades de los estimadores MCO del primer modelo? ¿Te puedes fiar de los contrastes realizados en la primera parte? ¿Existe realmente discriminación salarial por género?
+
+
+
+
+e. A partir del modelo que incluye la variable ocupación obtener cuál es la diferencia
+salarial estimada entre dos empleados de mantenimiento con el mismo nivel de
+educación si la experiencia de una de ella es de tres años y la de la otra es de 4 años?
+
+
+
+
+f. Compare ambos modelos en terminos de bondad del ajuste 
+```{r}
+AIC(modelo, modelo2)
+BIC(modelo,modelo2)
+```
+```{r}
+summary(modelo)$adj.r.squared
+summary(modelo2)$adj.r.squared
+```
+
+g. La empresa se comprometió el año pasado a que la diferencia de salarios entre
+empleados de mantenimiento y profesionales no fuera superior a mil quinientos
+dolares. A partir del modelo estimado, ¿Se puede decir que la empresa ha cumplido
+su promesa?
+
+### TERCERA PARTE
+Un experto de los sindicatos indica que no sólo existe discriminación salarial
+debida al género porque, a igualdad de condiciones, la mujeres ganan de medio
+menos que los hombres, sino que también porque por cada año más de
+experiencia se le paga más a un hombre que a una mujer. Se pide:
+
+a. Escribir el modelo de regresión lineal correspondiente. ¿Cumple la hipótesis
+de linealidad?
+
+
+b. Estima el modelo y contesta: en igualdad de condiciones, ¿Cuál es la diferencia salarial estimada entre un hombre y una mujer?
+
+```{r}
+attach(datos)
+INTERACCION=GENDER*EXPER
+modelo3=lm(WAGE~EDUC+EXPER+GENDER+CLERICAL+MAINT+CRAFTS+INTERACCION, data=datos)
+summary(modelo3)
+```
+
+c. ¿Cuál es el incremento estimado en el salario por un año más de experiencia,
+manteniendo fijas el resto de variables?
+
+
+
+d. ¿Existe evidencia en la muestra que apoye la hipótesis de los sindicatos de
+que un año más de experiencia se valora de forma diferente en los hombres
+que en las mujeres?
+

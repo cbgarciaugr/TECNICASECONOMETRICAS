@@ -1,0 +1,73 @@
+:root{--bg:#fff;--fg:#1d2733;--mut:#5b6775;--line:#dde3ea;--acc:#1f5f99;--accbg:#eaf2fa;--code:#f5f7fa;--navbg:#f4f6f9;
+--b-interp:#eaf2fa;--b-interp-l:#1f5f99;--b-prac:#e9f6ee;--b-prac-l:#2a7d4f;--b-idea:#fff6e0;--b-idea-l:#b7791f;--b-mapa:#f1ecfa;--b-mapa-l:#6b46b0}
+@media (prefers-color-scheme:dark){:root{--bg:#14181d;--fg:#e4e8ed;--mut:#9aa6b4;--line:#2b333d;--acc:#6aaee8;--accbg:#1b2a3a;--code:#1c222a;--navbg:#1a1f26;
+--b-interp:#172636;--b-interp-l:#6aaee8;--b-prac:#15281d;--b-prac-l:#5cc489;--b-idea:#2b2412;--b-idea-l:#e3b04b;--b-mapa:#241d33;--b-mapa-l:#b497e8}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;font:16px/1.65 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg)}
+nav{position:fixed;top:0;left:0;bottom:0;width:290px;overflow-y:auto;background:var(--navbg);border-right:1px solid var(--line);padding:18px 14px 40px;font-size:14px}
+nav a{display:block;color:var(--fg);text-decoration:none;padding:5px 8px;border-radius:6px}
+nav a:hover{background:var(--accbg)}
+.nav-top{font-weight:600}
+.nav-grp{margin:16px 8px 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.nav-main{font-weight:600}
+.nav-subs{display:none;margin:2px 0 6px 10px;border-left:2px solid var(--line)}
+.nav-doc.open .nav-subs{display:block}
+.nav-sub{font-size:13px;color:var(--mut);padding:3px 8px}
+nav a.active{background:var(--accbg);color:var(--acc)}
+main{margin-left:290px;max-width:920px;padding:30px 44px 80px}
+.hero{padding:20px 0 28px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.hero h1{font-size:2.2rem;margin:.2em 0}
+.kicker{color:var(--acc);font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin:0}
+.sub{color:var(--mut);margin:0 0 .8em}
+.doc{padding:34px 0 20px;border-bottom:1px solid var(--line)}
+.doc-etq{display:inline-block;background:var(--accbg);color:var(--acc);font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 10px;border-radius:99px}
+.doc h1{font-size:1.75rem;line-height:1.25;margin:.4em 0 .2em}
+.meta{color:var(--mut);margin:0 0 1em;font-size:14px}
+h2{font-size:1.4rem;margin:1.8em 0 .5em;padding-bottom:.2em;border-bottom:1px solid var(--line)}
+h3{font-size:1.2rem;margin:1.5em 0 .4em}h4{font-size:1.05rem;margin:1.3em 0 .3em}
+a{color:var(--acc)}
+code{font-family:Consolas,"SF Mono",Menlo,monospace;font-size:.9em;background:var(--code);padding:1px 5px;border-radius:4px}
+.sourceCode,pre.codigo{position:relative;margin:1em 0}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 74px 14px 16px;overflow-x:auto;line-height:1.5;margin:0}
+pre code{background:none;padding:0;font-size:.88em}
+.copiar{position:absolute;top:6px;right:6px;border:1px solid var(--line);background:var(--bg);color:var(--mut);font-size:12px;padding:2px 9px;border-radius:6px;cursor:pointer}
+.copiar:hover{color:var(--acc);border-color:var(--acc)}
+.copiar.ok{color:var(--b-prac-l);border-color:var(--b-prac-l)}
+.tabla-wrap{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.94em}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--navbg)}
+caption{caption-side:bottom;color:var(--mut);font-size:13px;padding-top:6px}
+blockquote{margin:1em 0;padding:.2em 1em;border-left:4px solid var(--line);color:var(--mut)}
+.flushright{text-align:right;font-style:italic;color:var(--mut)}
+math{font-size:1.05em}math[display="block"]{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:4px 0}
+.mini{font-size:14px;color:var(--mut)}
+/* ayudas */
+.ayuda{margin:1.6em 0;border-radius:10px;border-left:5px solid var(--b-interp-l);background:var(--b-interp);padding:12px 18px 8px}
+.ayuda-practica{border-color:var(--b-prac-l);background:var(--b-prac)}
+.ayuda-idea{border-color:var(--b-idea-l);background:var(--b-idea)}
+.ayuda-mapa{border-color:var(--b-mapa-l);background:var(--b-mapa)}
+.ayuda-cab{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.ayuda-tag,.chip{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--b-interp-l)}
+.ayuda-practica .ayuda-tag{color:var(--b-prac-l)}.ayuda-idea .ayuda-tag{color:var(--b-idea-l)}.ayuda-mapa .ayuda-tag{color:var(--b-mapa-l)}
+.ayuda-tit{font-weight:700}
+.ayuda-cuerpo>*:first-child{margin-top:.3em}.ayuda-cuerpo p,.ayuda-cuerpo ul,.ayuda-cuerpo ol{margin:.5em 0}
+.ayuda-pie{font-size:11.5px;color:var(--mut);text-align:right;margin-top:2px}
+.ayuda .tabla-wrap table{background:var(--bg)}
+.chip{padding:1px 8px;border-radius:99px;border:1px solid currentColor}
+.chip-practica{color:var(--b-prac-l)}.chip-idea{color:var(--b-idea-l)}.chip-mapa{color:var(--b-mapa-l)}
+/* glosario */
+.glos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:1em 0}
+.glos .g{border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.glos dt{font-weight:700;color:var(--acc)}.glos dd{margin:.2em 0 0}
+footer{margin-top:40px;font-size:13px;color:var(--mut)}
+#menu-btn{display:none}
+/* resaltado de código */
+code span.kw{color:#0b5fa5;font-weight:600}code span.st,code span.ss,code span.vs{color:#b3401b}
+code span.co{color:#6a7a8c;font-style:italic}code span.dv,code span.fl,code span.bn{color:#7a3fa0}
+code span.fu{color:#1a7a52}code span.op{color:#5b6775}code span.at{color:#7a5c00}code span.cn{color:#7a3fa0}
+@media (prefers-color-scheme:dark){code span.kw{color:#7bb8ee}code span.st,code span.ss,code span.vs{color:#f0a07e}
+code span.co{color:#8d9bad}code span.dv,code span.fl,code span.bn,code span.cn{color:#c5a1ea}code span.fu{color:#6fd1a4}code span.at{color:#e3c05b}}
+@media (max-width:900px){nav{transform:translateX(-100%);transition:.2s;z-index:20;box-shadow:0 0 30px #0005}nav.show{transform:none}
+main{margin-left:0;padding:60px 18px 60px}#menu-btn{display:block;position:fixed;top:10px;left:10px;z-index:30;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:7px 12px;font-size:14px}}
+@media print{nav,#menu-btn,.copiar{display:none}main{margin:0;max-width:none}.doc{break-before:page}.ayuda{break-inside:avoid}}

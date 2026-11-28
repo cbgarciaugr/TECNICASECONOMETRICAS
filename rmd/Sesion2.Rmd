@@ -1,0 +1,262 @@
+---
+title: "Sesión 2: El Procedimiento de Estimación Mínimo Cuadrático. Estimación Máximo Verosímil. "
+author: "Catalina García García"
+bibliography: Referencias.bib
+output:
+  pdf_document:
+    latex_engine: xelatex
+  html_document: default
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## 1. Estimación de los parámetros del modelo por mínimos cuadrados ordinarios. Propiedades
+
+El objetivo es estimar la recta que minimice la diferencia entre el
+valor real y el valor estimado. Dicha diferencia se conoce como residuo
+$e$, y se obtiene como $e = y - \widehat{y},$ donde
+$\widehat{y} = X \widehat{\beta}$.
+
+
+
+```{r grafico-regresion, echo=FALSE, message=FALSE, warning=FALSE}
+# Ejemplo de datos (sustituir por tus vectores x e y)
+set.seed(123)
+x <- 1:20
+y <- 2 + 0.5*x + rnorm(20, 0, 2)
+
+# Ajuste del modelo lineal
+mod <- lm(y ~ x)
+
+# Predicciones
+y_hat <- fitted(mod)
+
+# Gráfico
+plot(x, y,
+     pch = 19,
+     col = "steelblue",
+     main = "Recta de regresión y residuos",
+     xlab = "x", ylab = "y")
+
+# Recta de regresión
+abline(mod, col = "red", lwd = 2)
+
+# Residuos como segmentos
+segments(x0 = x, y0 = y, x1 = x, y1 = y_hat,
+         col = "darkorange", lwd = 1.5)
+
+legend("topleft",
+       legend = c("Datos", "Recta de regresión", "Residuos"),
+       col = c("steelblue", "red", "darkorange"),
+       pch = c(19, NA, NA),
+       lty = c(NA, 1, 1),
+       lwd = c(NA, 2, 1.5))
+```
+
+
+
+
+Dado que se verifica que la suma de los residuos es cero
+($\sum_{i=1}^{n} e_i=0$), el objetivo será minimizar la suma de los
+cuadrados de los residuos (SCR). Los pasos a seguir son:
+
+1. Se establece la expresión a minimizar que viene dada por:
+
+$$e^{t}e = (y - X \widehat{\beta})^{t} \cdot (y - X \widehat{\beta}) = y^{t}y - 2 \widehat{\beta}^{t} X^{t} y + \widehat{\beta}^{t} X^{t} X \widehat{\beta},$$
+2. Se deriva la expresión obtenida con respecto a $\widehat{\beta}$ y se
+iguala a cero.
+
+$$ \frac{\partial e^{t} e}{\partial {\widehat{\beta}}} =- 2 X^t {y}+ 2 X^t X {\widehat{\beta}}={0}$$
+Esta expresión corresponde a la condición necesaria de mínimo de la
+función en estudio.
+
+3.  A continuación se despeja el vector de parámetros de la expresión
+    anterior: 
+$$ - 2 X^t {y}+ 2 X^t X {\widehat{\beta}}=  {0}
+             \Leftrightarrow
+             X^t X {\widehat{\beta}}=  X^t {y} \notag$$ obteniendo
+    $$\widehat{\beta} = \left( X^{t} X \right)^{-1} \cdot X^{t}y.$$
+4.  Se puede demostrar que igualmente se verifica la condición
+    suficiente
+    $$\frac{\partial^2 e^{t} e }{\partial {\widehat{\beta}} \partial {\widehat{\beta}}^t} =2 X^t X>0$$
+
+Por tanto, el estimador MCO viene dado por la siguiente expresión:
+$${\widehat{\beta}} = \left(X^t X\right)^{-1} \left( X^t {y} \right)$$
+Así, para obtener los estimadores MCO es necesario realizar ciertas operaciones con matrices, como son el producto de matrices y el cálculo de la inversa de una matriz.
+
+Las principales consecuencias de la estimación MCO son:
+
+-   $X^{t} \cdot \hat{e} = 0_{k \times 1}$
+-   $i^{t} \cdot \hat{e} = 0_{1 \times 1}$
+-   $i^{t} \cdot \widehat{y}=i^{t} \cdot y$ donde
+    $i^{t} = ( 1  \ 1 \ \dots \ 1)_{1 \times n}$
+-   $\widehat{y}^{t} \cdot \hat{e} = 0_{1 \times 1}$
+
+## Nota sobre R: función lm()
+
+En R, la recta de regresión se estima utilizando la función *lm()*, cuyas siglas significan linear model.
+Esta función ajusta automáticamente el modelo lineal especificado por el usuario, calcula los coeficientes estimados $\widehat{\beta}$, genera valores ajustados $\widehat{y}$ y obtiene los residuos. Su sintaxis básica es: 
+
+```{r, eval=FALSE}
+modelo <- lm(variable_respuesta ~ variable1 + variable2 + ..., data = datos)
+```
+La función `lm()` devuelve un objeto que contiene numerosos elementos del modelo ajustado. Podemos acceder a ellos mediante funciones específicas:
+
+| Información | Función en R | Descripción |
+|------------|---------------|-------------|
+| Coeficientes estimados | `coef(modelo)` | Devuelve el intercepto y la(s) pendiente(s). |
+| Valores ajustados | `fitted(modelo)` | Devuelve los valores predichos \(\widehat{y}\). |
+| Residuos del modelo | `resid(modelo)` | Devuelve los residuos \(e_i = y_i - \widehat{y}_i\). |
+| Resumen del modelo | `summary(modelo)` | Proporciona un análisis estadístico completo del ajuste. |
+| Gráficos de diagnóstico | `plot(mod)` | Genera gráficos que permiten evaluar supuestos del modelo. |
+
+
+## 2. Propiedades de estimadores MCO. Teorema de Gauss-Markov
+
+
+El Teorema de Gauss-Markov demuestra que los estimadores de mínimos cuadrados ordinarios (MCO) son lineales, insesgados y óptimos (ELIO), es decir, tienen varianza mínima entre la clase de los estimadores lineales e insesgados. Se puede consultar la demostración completa en cualquier manual de Econometría (por ejemplo, apendice 3A.5 del libro @woolridge2009introductory). 
+
+Además de los coeficientes de las variables independientes, es necesario
+estimar la varianza de la perturbación aleatoria, $\sigma^{2}$. Dado que
+se verifica que $E[e^{t} e] = (n-k) \cdot \sigma^{2}$ un estimador
+insesgado viene dado por:
+
+$$
+\widehat{\sigma}^{2} = \frac{e^{t} e}{n-k}
+$$
+
+En consecuencia, la estimación de la matriz de varianzas-covarianzas de
+$\widehat{\beta}$ es:
+
+$$\widehat{Var \left( \widehat{\beta} \right)} = \widehat{\sigma}^{2} \cdot \left( X^{t} X \right)^{-1}.$$
+
+## 3. Estimación máximo verosimil
+
+Supongamos que en nuestro modelo lineal uniecuacional múltiple:
+
+\[
+\mathbf{Y} = \mathbf{X} \boldsymbol{\beta} + \mathbf{u},
+\]
+
+el vector de perturbaciones \(\mathbf{u}\) sigue una **distribución Normal multivariante**:
+
+\[
+\mathbf{u} \sim N(\mathbf{0}, \sigma^2 I_n),
+\]
+
+donde \(I_n\) es la matriz identidad \(n \times n\) y \(\sigma^2\) es la varianza constante de los errores. Entonces, la **función de densidad conjunta de \(\mathbf{Y}\)** es:
+
+\[
+f(\mathbf{Y}; \boldsymbol{\beta}, \sigma^2) = \frac{1}{(2\pi\sigma^2)^{n/2}} \exp\left[ -\frac{1}{2\sigma^2} (\mathbf{Y} - \mathbf{X}\boldsymbol{\beta})^t (\mathbf{Y} - \mathbf{X}\boldsymbol{\beta}) \right].
+\]
+
+Para obtener los estimadores de máxima verosimilitud se siguen los siguientes pasos:
+
+1. Definir la función de verosimilitud: La **función de verosimilitud** se define como la densidad de \(\mathbf{Y}\) vista como función de los parámetros \(\boldsymbol{\beta}\) y \(\sigma^2\):
+
+\[
+\mathcal{L}(\boldsymbol{\beta}, \sigma^2 | \mathbf{Y}) = (2 \pi \sigma^2)^{-n/2} \exp \Bigg\{ -\frac{1}{2\sigma^2} (\mathbf{Y} - \mathbf{X}\boldsymbol{\beta})^t (\mathbf{Y} - \mathbf{X}\boldsymbol{\beta}) \Bigg\}.
+\]
+
+Es más sencillo trabajar con la **log-verosimilitud**:
+
+\[
+\ell(\boldsymbol{\beta}, \sigma^2) = -\frac{n}{2}\ln(2\pi) - \frac{n}{2}\ln\sigma^2 - \frac{1}{2\sigma^2} (\mathbf{Y} - \mathbf{X}\boldsymbol{\beta})^t (\mathbf{Y} - \mathbf{X}\boldsymbol{\beta}).
+\]
+
+2. Maximización respecto a \(\boldsymbol{\beta}\): Derivamos la log-verosimilitud respecto a \(\boldsymbol{\beta}\) e igualamos a cero:
+
+\[
+\frac{\partial \ell}{\partial \boldsymbol{\beta}} = \frac{1}{\sigma^2} \mathbf{X}^t (\mathbf{Y} - \mathbf{X}\boldsymbol{\beta}) = 0
+\]
+
+\[
+\Rightarrow \mathbf{X}^t \mathbf{X} \boldsymbol{\beta} = \mathbf{X}^t \mathbf{Y}.
+\]
+
+> Observa que obtenemos exactamente **la misma expresión que los estimadores MCO**:
+
+\[
+\widehat{\boldsymbol{\beta}} = (\mathbf{X}^t \mathbf{X})^{-1} \mathbf{X}^t \mathbf{Y}.
+\]
+
+3. Estimación de \(\sigma^2\): Derivamos la log-verosimilitud respecto a \(\sigma^2\) e igualamos a cero:
+
+\[
+\frac{\partial \ell}{\partial \sigma^2} = -\frac{n}{2\sigma^2} + \frac{1}{2\sigma^4} (\mathbf{Y} - \mathbf{X}\boldsymbol{\beta})^t (\mathbf{Y} - \mathbf{X}\boldsymbol{\beta}) = 0
+\]
+
+\[
+\Rightarrow \widehat{\sigma}^2 = \frac{1}{n} (\mathbf{Y} - \mathbf{X}\widehat{\boldsymbol{\beta}})^t (\mathbf{Y} - \mathbf{X}\widehat{\boldsymbol{\beta}}) = \frac{e^t e}{n}.
+\]
+
+> Nota: Para un estimador insesgado de \(\sigma^2\) se suele usar \(n-k\) en lugar de \(n\), como en MCO.
+
+
+- Bajo la hipótesis de errores normales, **el estimador de Máxima Verosimilitud de \(\boldsymbol{\beta}\) coincide con el estimador MCO**.  
+- La estimación MLE de \(\sigma^2\) proviene directamente de los residuos.  
+- MLE permite derivar propiedades asintóticas, intervalos de confianza y pruebas de hipótesis basadas en la función de verosimilitud, especialmente cuando los supuestos normales se cumplen.
+
+## 4. Interpretación de los parámetros
+
+Si partimos de un modelo de regresión estimado con dos variables
+explicativas más un termino independiente:
+
+$$\hat{y}_t=\hat{\beta}_1+\hat{\beta}_2x_{2t}+\hat{\beta}_3x_{3_t}$$ Si
+expresamos el modelo en diferencias:
+$$\hat{y}_t-\hat{y}_{t-1}=(\hat{\beta}_1+\hat{\beta}_2x_{2t}+\hat{\beta}_3x_{3_t})-(\hat{\beta}_1+\hat{\beta}_2x_{2t-1}+\hat{\beta}_3x_{3t-1})=$$
+$$\Delta\hat{y}_t= \hat{\beta}_2\Delta x_{2t}+ \hat{\beta}_3 \Delta x_{3t}$$
+Por tanto, si el incremento en $x_3$ es cero ($\Delta x_3=0$), entonces:
+$$\hat{\beta}_2=\frac{\Delta \hat{y}_t}{\Delta X_{2t}}$$ por lo que
+$\hat{\beta}_2$ se interpreta como el cambio en $y$ producido por un
+cambio en $x_2$ manteniendose $x_3$ constante.
+
+En algunas ocasiones, puede resultar interesante expresar la variables
+del modelo (dependiente, independiente o ambas) en logaritmos. Algunos
+ejemplos en los que puede resultar interesante trabajar con logaritmos
+son los siguientes: 
+
+- **Para linealizar modelos no lineales**. Por ejemplo
+la función de producción de Cobb-Douglas se expresa como una función no
+lineal del tipo: $$P_i=L_i^{\beta_1}\times K_i^{\beta_2} \times u_i$$
+que se podría convertir en lineal tomando logaritmos:
+$$\ln{P_i}=\beta_1\ln(L_i)+\beta_2\ln(K_i)+ u_i$$ 
+
+- **Para reducir la dispersión original de los datos**, ya que la forma funcional en
+logaritmos permite reducir la dispersión de la variable limitando el
+riesgo de aparición de heterocedasticidad (varianza no constante de la
+perturbación aleatoria)
+
+Cuando ambas variables estan expresadas en logaritmo, la interpretación
+de los parámetros es similar al concepto de elasticidad entre ambas
+variables:
+
+$$Elasticidad_{(y/x)}=\frac{\frac{\Delta y}{y}}{\frac{\Delta x}{x}}$$
+por lo tanto:
+$$\frac{\Delta y}{y}=\beta_2 \frac{\Delta x}{x}\rightarrow log(y)=\beta_2 log(x)$$
+Por lo que $\beta_2$ se interpreta como el cambio porcentual en $y$ ante
+una variación del 1% en la variable $x$.
+
+En algunas ocasiones se combinaran variables expresadas en unidades
+originales (nivel) con otras expresadas en logaritmos y para
+interpretarlo correctamente hay que tener en cuenta que los cambios de
+la variable en logaritmos se asemejan a cambios porcentuales, mientras
+que los cambios en variables en nivel se expresan como cambios en la
+unidad original de esa varriable. Este cuadro presentado por @arce2012,
+resume las distintas interpretaciones:
+
+| Especificación | Expresión | Interpretación de $\hat{\beta}_2$ |
+|------------------------|----------------------------|--------------------|
+| Nivel-Nivel | $y_i=\beta_1+\beta_2x_{2i}+u_i$ | Incremento de unidades en $y$ cuando aumenta 1 unidad la $x_2$ |
+| Log-nivel | $log(y_i)=\beta_1+\beta_2x_{2i}+u_i$ | $\hat{\beta}_2\times100$ incremento porcentual de $y$ cuando aumenta una unidad $x_2$ |
+| Nivel-log | $y_i=\beta_1+\beta_2log(x_{2i})+u_i$ | $\hat{\beta_2}/100$ incremento en unidades de $y$ cuando aumenta un 1% la variable $x_2$ |
+| Log-Log | $log(y_i)=\beta_1+\beta_2log(x_{2i})+u_i$ | Incremetno porcentual de $y$ cuando aumenta un 1% la variable $x_2$ |
+
+: Resumen interpretación coeficientes
+
+## 5. Referencias

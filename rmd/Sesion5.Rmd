@@ -1,0 +1,316 @@
+---
+title: "Sesion 5: Inferencia en el modelo de regresión y contrastes de hipótesis. Estimación por intervalo"
+author: "Catalina García García"
+bibliography: Referencias.bib
+output:
+  pdf_document:
+    latex_engine: xelatex
+  html_document: default
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(car)
+```
+
+## 1. Contrastes de hipótesis lineales
+ continuación, se aborda la especificación de contrastes sobre un conjunto de hipótesis lineales sobre los coeficientes del modelo. Concretamente, suponiendo $q$ restricciones lineales independientes entre sí:
+
+$$
+\begin{aligned}
+a_{11} \beta_{1} + a_{12} \beta_{2} + \cdots + a_{1k} \beta_{k} &= b_{1} \\
+a_{21} \beta_{1} + a_{22} \beta_{2} + \cdots + a_{2k} \beta_{k} &= b_{2} \\
+\vdots \qquad \qquad \qquad & \vdots \\
+a_{q1} \beta_{1} + a_{q2} \beta_{2} + \cdots + a_{qk} \beta_{k} &= b_{q}
+\end{aligned}
+$$
+
+Este conjunto de restricciones se puede resumir planteando una hipótesis
+nula del tipo:
+
+$$
+H_{0}: R \beta = r
+$$
+
+donde $R$ es la matriz de restricciones que tiene tantas filas como
+restricciones tenga el modelo ($q$) y tantas columnas como parámetros
+($k$). Cada valor $a_{qk}$ toma el valor 0 si el parámetro $k$ no está
+afectado por la restricción $q$, y en el caso de que sí lo esté, toma el
+coeficiente correspondiente:
+
+$$
+R_{q \times k} = \begin{pmatrix}
+a_{11} & a_{12} & \dots & a_{1k} \\
+a_{21} & a_{22} & \dots & a_{2k} \\
+\vdots & \vdots & \ddots & \vdots \\
+a_{q1} & a_{q2} & \dots & a_{qk}
+\end{pmatrix}
+$$
+
+y $r$ es el vector de resultados:
+
+$$
+r_{q \times 1} = \begin{pmatrix}
+b_{1} \\
+b_{2} \\
+\vdots \\
+b_{q}
+\end{pmatrix}
+$$
+
+Una vez establecidas la matriz de restricciones y el vector de
+resultados, se obtiene el estadístico experimental a partir de la
+distribución:
+
+$$
+\left( R \widehat{\beta} - R \beta \right)^{t} \cdot
+\frac{\left[ R \left( X^{t} X \right)^{-1} R^{t}  \right]^{-1}}{q \cdot \widehat{\sigma}^{2}} \cdot 
+\left( R \widehat{\beta} - R \beta \right) \sim F_{q,n-k}
+$$
+
+De manera que rechazaremos la hipótesis nula al nivel de significación
+$\alpha$ si:
+
+$$
+\left( R \widehat{\beta} - r \right)^{t} \cdot
+\frac{\left[ R \left( X^{t} X \right)^{-1} R^{t}  \right]^{-1}}{q \cdot \widehat{\sigma}^{2}} \cdot 
+\left( R \widehat{\beta} - r \right) > F_{q,n-k} (1 - \alpha)
+$$
+
+donde $F_{q,n-k} (1 - \alpha)$ es el cuantil de la distribución $F$ de
+Snedecor con $q$ y $n-k$ grados de libertad.
+
+Con este contraste general se puede contrastar desdecualquier conjunto de hipótesis lineales hasta una única restricción lineal.
+
+Tambien, a partir de este contraste se pueden realizar algunos de los casos particulares vistos en la sesión anterior:
+- Contraste de significación individual.
+- Contraste de significación global. 
+
+Ejemplo: A partir de modelo de la práctica 1 (Greene8_3) se pide plantear la matriz R y el vector r de las siguientes hipótesis:
+
+$$H_0: \beta_2 = 1$$
+$$H_0: \beta_2 = \beta_3$$
+$$H_0 : \beta_2 = 1; \beta_3 = 2$$
+
+### Contrastes de hipótesis en R
+
+Em primer lugar, se ajusta el modelo usando la función *lm()* de R. El resumen nos da los coeficientes individuales y sus respectivos t-tests, pero no permite directamente contrastar combinaciones lineales.
+
+Para realizar contrastes se pueden usar las siguientes funciones:
+
+- **Contraste usando linearHypothesis() (paquete car)**
+
+El paquete car provee la función linearHypothesis() que permite especificar restricciones lineales sobre los coeficientes. Por ejemplo, dado un modelo $y=\beta_1+\beta_2x_2+\beta_3x3+u$, si se quiere contrastar:
+
+$$H_0: \beta_2 + \beta_3 = 0$$
+Se usaria el siguiente codigo: *linearHypothesis(modelo, "x2 + x3 = 0")*
+
+
+Esta función calcula un F-test para la combinación lineal especificada. La salida incluye el estadístico F, los grados de libertad y el valor p. Si el valor p es menor que el nivel de significación elegido (por ejemplo, 0.05), rechazamos la hipótesis nula.
+
+- **Contraste usando glht() (paquete multcomp)**
+
+Otra alternativa, más flexible, es usar el paquete multcomp y su función glht() a partir de la libreria library(multcomp). En primer lugar, se define la hipótesis *contraste <- glht(modelo, linfct = c("x2 + x3 = 0"))* y luego se obtienen los resultados con la función *summary(contraste)*.
+
+Esta función permite contrastes complejos, combinaciones lineales múltiples y ajustes para comparaciones múltiples. Devuelve el estadístico del contraste y el valor p.
+
+IMPORTANTE:
+
+- Los nombres de los coeficientes deben coincidir exactamente con los que aparecen en coef(modelo).
+- *linearHypothesis()* es recomendable para varios contrastes simultáneos, mientras que *glht()* es más general y permite crear contrastes personalizados.
+- Este procedimiento es útil en análisis de efectos conjuntos, pruebas de hipótesis económicas o restricciones sobre elasticidades, donde los coeficientes se suman o combinan de manera específica.
+
+
+Ejemplo: Realizar los contrastes de las hipótesis planteadas anteriormente:
+
+```{r}
+library(readxl)
+datos= read_excel('greene8_3.xlsx')
+modelo=lm(q~k+A, data=datos)
+linearHypothesis(modelo, "k  = 1")
+linearHypothesis(modelo, "k-A  = 0")
+linearHypothesis(modelo, c("k = 1", "A = 2"))
+```
+```{r}
+library(multcomp)
+contraste1 <- glht(modelo, linfct = rbind(
+  "k = 1" = c(0, 1, 0)  # Coeficientes: Intercept, k, A
+), rhs = c(1))
+summary(contraste1)
+contraste2 <- glht(modelo, linfct = rbind(
+  "k - A = 0" = c(0, 1, -1)  # Intercept, k, A
+), rhs = c(0))
+summary(contraste2)
+contraste3 <- glht(modelo, linfct = rbind(
+  "k = 1" = c(0, 1, 0) ,  # Coeficientes de x1, x2, x3
+  "A = 2" = c(0, 0, 1)
+), rhs = c(1, 2))
+summary(contraste3)
+```
+
+## 2. Intervalos de confianza
+
+Como se ha comentado anteriormente, los parámetros de la regresión ($\beta$) la varianza de la perturbación ($\sigma^2$) son valores fijos pero desconocidos, por lo que se ha demostrado una expresión para sus correspondientes estimadores puntuales. Dichos estimadores serán a su vez una variable aleatoria y,
+por tanto, resulta interesante conocer su distribución.
+
+Así, conociendo su valor esperado y varianza se podría obtener una estimación mediante intervalos de confianza que complete la información aportada por el estimador puntual.
+
+Para obtener dichos intervalos, se parte de la idea de que la
+perturbación aleatoria es también una variable aleatoria cuya
+distribución es una normal, de manera que:
+
+$$
+u_{n \times 1} \sim N(0_{n \times 1}, \sigma^{2} \cdot I_{n \times n})
+$$
+
+Por tanto, como
+
+$$
+\hat{\beta}=\beta+\left( X^{t} X \right)^{-1} X^{t} u,
+$$
+
+entonces se verifica que $\hat{\beta}$ se distribuye según una normal
+con
+
+$$
+E \left[\widehat{\beta} \right] = \beta, \quad 
+Var \left( \widehat{\beta} \right) = \sigma^{2} \cdot \left( X^{t} X \right)^{-1},
+$$
+
+es decir:
+
+$$
+\widehat{\beta}_{k \times 1} \sim N\!\left(\beta, \ \sigma^{2} \cdot \left( X^{t} X \right)^{-1} \right).
+$$
+
+De esta forma, es inmediato obtener los siguientes intervalos de
+confianza al nivel $1-\alpha$ para $\beta_{i}$ 
+$$
+\widehat{\beta}_{i} \pm t_{n-k} \left( 1 - \frac{\alpha}{2} \right) \cdot 
+ \cdot \sqrt{\widehat{var}(\hat{\beta_i})}, \quad i=1,\dots,k.
+$$
+
+siendo $\widehat{var}(\hat{\beta_i})=\hat{\sigma}^2\times w_{i}$ donde $w_{i}$ es el elemento $(i,i)$ de la matriz $(X'X)^{-1}$, 
+
+y el intervalo de confianza para $\sigma^{2}$:
+$$
+\left[ \frac{(n-k) \cdot \widehat{\sigma}^{2}}{\chi^{2}_{n-k} \left( 1 - \frac{\alpha}{2} \right)}, \ 
+       \frac{(n-k) \cdot \widehat{\sigma}^{2}}{\chi^{2}_{n-k} \left( \frac{\alpha}{2} \right)} \right]
+$$
+
+donde $\chi^{2}_{n-k} \left( 1 - \frac{\alpha}{2} \right)$ y
+$\chi^{2}_{n-k} \left( \frac{\alpha}{2} \right)$ son los puntos de una distribución chi-cuadrado con $n-k$ grados de libertad que dejan a su izquierda, respectivamente, una probabilidad $1 - \frac{\alpha}{2}$ y
+$\frac{\alpha}{2}$.
+
+Ejemplo: Realiza los intervalos de confianza para los parámetros del modelo anterior:
+```{r}
+confint(modelo)
+```
+```{r}
+confint(modelo, level = 0.99)
+```
+Para hacer el intervalo para la varianza de la perturbación, se puede realizar a partir del siguiente codigo:
+```{r}
+n <- nrow(modelo$model)      # número de observaciones
+p <- length(coef(modelo))    # número de parámetros
+s2 <- summary(modelo)$sigma^2  # varianza estimada (sigma^2)
+
+# nivel de confianza
+alpha <- 0.05
+
+# límites del IC
+lower <- (n - p) * s2 / qchisq(1 - alpha/2, df = n - p)
+upper <- (n - p) * s2 / qchisq(alpha/2, df = n - p)
+lower
+upper
+```
+
+### Intervalos de predicción en R: 
+
+En R, usamos la función *confint(modelo)* para obtener intervalos de confianza al 95% por defecto. La salida nos da para cada coeficiente:
+
+- Límite inferior (2.5 %)
+
+- Límite superior (97.5 %)
+
+Para un coeficiente $\beta_i$ con intervalo de confianza $(L,U)$:
+$$P(L\leq\beta_i\leq U)=1-\alpha$$
+- Si el 0 no está en el intervalo, rechazamos la hipótesis nula del contraste de significación individual al nivel de significación $\alpha$.
+- Podemos usar los intervalos de confianza para contrastes de hipótesis equivalentes a los t-tests.
+- Podemos cambiar el nivel de confianza con el argumento level *confint(modelo, level = 0.90)*
+
+## 3. Predicción
+
+Una vez validado el modelo, la siguiente fase es la **explotación**, siendo entonces la **predicción**.
+
+La predicción se puede realizar directamente sobre $Y$, o bien sobre su
+esperanza $E(Y)$. Además, puede efectuarse de manera puntual o mediante intervalos de
+confianza.
+
+##  3.1. Predicción puntual
+
+Dado un valor $x_{0}^{t} = (1, X_{02}, X_{03}, \dots, X_{0k})$ que
+contiene los valores de las variables independientes, se obtiene una
+predicción puntual para la variable endógena:
+
+$$
+p_{0} = \hat{Y}_0 = \hat{E[Y_0|x_0]} = x_{0}^{t} \cdot \widehat{\beta}
+$$
+
+La predicción puntual de $Y$ ($Y_0$) tiene la misma expresión que la de
+su valor esperado $E[Y_0|x_0]$.\
+Dado que el predictor $p_0$ se obtiene a partir del estimador de mínimos
+cuadrados ordinarios (MCO) de $\beta$, será **lineal, insesgado y
+óptimo** (en el sentido de mínima varianza).
+
+### 3.2. Predicción por intervalo de confianza**
+
+A partir de la predicción puntual se pueden construir intervalos de
+confianza tanto para el valor esperado de $Y$ como para un valor
+individual de $Y$.
+
+-   **Intervalo de predicción para un valor individual de** $Y$:
+
+$$
+x_{0}^{t} \cdot \widehat{\beta} \pm 
+t_{n-k}\!\left( 1 - \tfrac{\alpha}{2} \right) \cdot 
+\widehat{\sigma} \cdot \sqrt{1 + x_{0}^{t} (X^{t} X)^{-1} x_{0}}
+$$
+
+-   **Intervalo de confianza para el valor esperado de** $Y$:
+
+$$
+x_{0}^{t} \cdot \widehat{\beta} \pm 
+t_{n-k}\!\left( 1 - \tfrac{\alpha}{2} \right) \cdot 
+\widehat{\sigma} \cdot \sqrt{x_{0}^{t} (X^{t} X)^{-1} x_{0}}
+$$
+
+
+### Predicción en R
+
+Si queremos predecir un valor futuro $Y_0$ dado $x_0$, en primer lugar hay que fijar el valor de $x_0$ y luego obtener la predición por intervalo:
+
+- Nuevo valor de la variable independiente:
+
+*nuevo <- data.frame(X = X0)*
+
+- Predicción por intervalo:
+
+*predict(modelo, newdata = nuevo, interval = "confidence")*
+
+Ejemplo: Obten una predicción para el año siguiente suponiendo que el ratio
+capital/trabajo es igual a 3 y el indice tecnológico es igual a 2 unidades.
+
+```{r}
+nuevo <- data.frame(
+  k = 3,   # ratio capital/trabajo
+  A = 2    # índice tecnológico
+)
+prediccion <- predict(modelo, newdata = nuevo)
+prediccion
+predict(modelo, newdata = nuevo, interval = "confidence", level = 0.95)
+```
+

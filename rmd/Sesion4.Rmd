@@ -1,0 +1,215 @@
+---
+title: "Sesión 4: El Papel de Supuesto de Normalidad de la las Perturbaciones. Distribución de los Estimadores"
+author: "Catalina García García"
+bibliography: Referencias.bib
+output:
+  pdf_document:
+    latex_engine: xelatex
+  html_document: default
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## 1. El papel de la normalidad de las perturbaciones
+
+### Causas
+
+En econometría, uno de los supuestos fundamentales del modelo de
+regresión lineal clásico es que las perturbaciones o errores deben
+seguir una distribución normal. La violación de este supuesto puede
+afectar la validez de los tests de hipótesis y los intervalos de
+confianza. Entre las principales causas de la no normalidad se destacan:
+
+-   **Presencia de observaciones atípicas (Outliers)**: Los outliers son
+    valores extremos que se alejan significativamente del patrón general
+    de los datos. Su presencia puede distorsionar la distribución de las
+    perturbaciones, generando colas más pesadas o asimetría. Por
+    ejemplo, un único valor extremadamente alto en la variable
+    dependiente puede producir errores que se alejan de la media,
+    rompiendo la normalidad. Estos puntos atípicos no solo afectan la
+    forma de la distribución, sino que también pueden influir de manera
+    desproporcionada en la estimación de los coeficientes y en los
+    resultados de pruebas estadísticas.
+
+-   **Problemas en la especificación del modelo**: La incorrecta
+    especificación del modelo es otra causa frecuente de errores no
+    normales. Esto puede incluir:
+
+    -   Omisión de variables relevantes: Si se excluye una variable que
+        realmente influye en la variable dependiente, sus efectos se
+        trasladan a los errores, generando sesgo y distorsión en su
+        distribución.
+
+    -   Inclusión de variables irrelevantes: Variables que no afectan
+        significativamente la variable dependiente pueden añadir ruido a
+        los errores, incrementando su dispersión y alterando su forma.
+
+    -   Forma funcional incorrecta: Suponer una relación lineal cuando
+        la relación verdadera es no lineal puede generar errores
+        sistemáticos, produciendo una distribución no normal.
+
+En resumen, tanto los outliers como los errores de especificación del
+modelo introducen irregularidades en los errores, impidiendo que estos
+sigan la distribución normal requerida para ciertas inferencias en
+econometría. Identificar y corregir estas causas es esencial para
+garantizar la validez de los análisis econométricos.
+
+### Consecuencias
+
+Cuando las perturbaciones del modelo de regresión no siguen una
+distribución normal, se generan importantes implicaciones para la
+estimación y la inferencia econométrica:
+
+-   **Se desconoce el modelo probabilístico de los estimadores MCO y de
+    los residuos**: La normalidad de los errores garantiza que los
+    estimadores por Mínimos Cuadrados Ordinarios (MCO) tengan una
+    distribución probabilística conocida, normalmente la distribución
+    normal para muestras grandes o t-student para muestras pequeñas.
+
+-   **Se desconocen las distribuciones necesarias para los procesos
+    inferenciales**: Muchos procedimientos de inferencia, como las
+    pruebas t y F, se basan en la normalidad de los errores para conocer
+    sus distribuciones exactas. La ausencia de normalidad implica que:
+
+### Detección
+
+Para mostrar el proceso de detección de la presencia de normalidad en
+las perturbaciones vamos a partir de los datos de 20 observaciones en
+relacion al gasto educativo (EDUC) y el Producto Interior Bruto (PIB):
+
+```{r}
+EDUC <- c(122.8, 397.92, 194.22, 535.25, 719.84, 854.09, 392.06, 519.39,
+          1213.74, 1452.46, 700.35, 1992.84, 2500.16, 1987.76, 1391.63, 
+          1739.41, 1393.21, 3123.89, 2810.16, 2824.96)
+PIB <- c(10350, 12918.9, 12983.2, 13746.3, 14385.5, 15625.7, 16250.3, 16605.6,
+         22380.4, 30351, 36665.8, 39895.8, 41506.3, 41969.3, 44752.5, 50287,
+         50918.7, 51320.1, 52662.2, 58417.7)
+```
+
+En primer lugar, ajustamos el modelo y obtenemos los residuos:
+
+```{r}
+modelo <- lm(PIB ~ EDUC)
+residuos <- residuals(modelo)
+```
+
+A continuación vamos a ralizar las siguientes pruebas:
+
+-   Shapiro-Wilk: adecuado para muestras pequeñas o medianas.
+
+```{r}
+shapiro.test(residuos)
+```
+
+-   Jarque-Bera: basado en asimetría y curtosis.
+
+```{r}
+library(tseries)
+jarque.bera.test(residuos)
+```
+
+-   Kolmogorov-Smirnov: compara distribución empírica con la normal
+    teórica.
+
+```{r}
+ks.test(residuos, "pnorm", mean = mean(residuos), sd = sd(residuos))
+```
+
+-   Chi-cuadrado: compara frecuencias observadas y esperadas en
+    intervalos.
+
+```{r}
+observed <- hist(residuos, plot = FALSE)$counts
+expected <- dnorm(hist(residuos, plot = FALSE)$mids, mean(residuos), sd(residuos)) * length(residuos)
+chisq.test(x = observed, p = expected/sum(expected))
+
+```
+
+-   gráficos Q-Q.
+
+```{r}
+qqnorm(residuos)
+qqline(residuos, col = "red")
+```
+
+### Soluciones
+
+Cuando los residuos de un modelo de regresión no siguen una distribución
+normal, se pueden considerar varias estrategias para mejorar la
+especificación del modelo y acercar los errores a la normalidad:
+
+-   **Tomar logaritmos sobre la variable explicada**: Si la variable
+    dependiente presenta una distribución sesgada o con colas muy
+    largas, aplicar una transformación logarítmica puede:
+
+    -   Reducir la asimetría y hacer que los errores se acerquen a la
+        normalidad.
+
+    -   Homogeneizar la varianza de los errores (ayuda contra
+        heterocedasticidad).
+
+    -   Facilitar la interpretación de los coeficientes en términos de
+        elasticidades.
+
+-   **Introducir variables dummy**: Algunos patrones de no normalidad
+    pueden ser causados por efectos categóricos o eventos específicos no
+    contemplados en el modelo. Las variables dummy permiten capturar
+    estos efectos discretos. Su inclusión reduce la parte sistemática de
+    los residuos, disminuyendo distorsiones en la distribución de los
+    errores.
+
+-   **Cambiar la especificación del modelo**: La no normalidad puede
+    deberse a errores de especificación, como omisión de variables
+    relevantes o relaciones no lineales.
+
+    -   Revisar y modificar la forma funcional del modelo (por ejemplo,
+        lineal vs. logarítmica o polinómica).
+
+    -   Incluir variables explicativas que faltaban o eliminar variables
+        irrelevantes.
+
+    -   Evaluar interacciones o transformaciones de las variables que
+        capturen mejor la relación con la variable dependiente.
+
+En general, estas estrategias buscan reducir los residuos extremos y
+sistemáticos, acercando su distribución a la normalidad y mejorando la
+validez de los tests de hipótesis y la inferencia del modelo.
+
+### Ejemplo
+
+A partir de los datos de Ramanathan 3-11, se pide:
+
+1.  Analizar la normalidad de los residuos.
+2.  En caso de que exista, corregirla tomando logaritmos sobre la
+    variable explicada
+3.  Contrastar si efectivamente se ha corregido y los residuos son
+    normales.
+
+## 2. Distribución en el muestreo de los estimadores MCO
+
+Introduciendo la hipótesis de que la perturbación aleatoria sigue una
+distribución normal, esto es:
+$$u_{n \times 1} \sim N(0_{n \times 1}, \sigma^{2} \cdot I_{n \times
+    n}).$$ En consecuencia: $$\widehat{\beta}_{k \times 1} \sim N(
+    \beta, \sigma^{2} \cdot \left( X^{t} X \right)^{-1} )$$ ya que:
+
+-   $\widehat{\beta}$ sigue una distribución normal ya que se puede
+    expresar en función de una normal:
+    $$\widehat{\beta} = \beta + \left( X^{t} X \right)^{-1} \cdot X^{t} u$$.
+-   se tienen calculados el vector de medias:
+    $$E \left[\widehat{\beta} \right] = \beta$$ y la matriz de
+    varianzas-covarianzas:
+    $$Var \left( \widehat{\beta} \right)= \sigma^{2} \cdot \left( X^{t} X \right)^{-1}$$
+
+Por otro lado, ya que $e^{t} e = u^{t} M u$ siendo
+$M_{n \times n} = I - X \left( X^{t} X \right)^{-1}
+    X^{t}$ simétrica, idempotente y con $rg(M) = n-k < k$ se tiene que
+$\frac{u^{t} M u}{\sigma^{2}} \sim \chi^{2}_{n-k},$ lo que se traduce en
+que
+$$\frac{(n-k) \cdot \widehat{\sigma}^{2}}{\sigma^{2}} \sim \chi^{2}_{n-k}.$$
+\## 3. Referencias

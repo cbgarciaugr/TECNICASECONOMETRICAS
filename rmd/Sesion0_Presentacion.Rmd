@@ -1,0 +1,114 @@
+---
+title: 'Presentación asignatura Técnicas Econométricas '
+author: "Catalina García García"
+date: "2025-12-1"
+output:
+  pdf_document: default
+  html_document: default
+  word_document: default
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Bienvenida y presentación
+
+¿Nos presentamos?
+
+-   quiénes son,
+
+-   conocimientos previos de econometría y R,
+
+-   qué los trajo aquí, y
+
+-   qué pregunta económica/social les quita el sueño.
+
+## Objetivos de la asignatura
+
+Al termino de las sesiones el alumnado será capaz de:
+
+-   **Interpretar** datos económicos, proporcionar información relevante
+    útil para todo tipo de usuarios.
+
+-   **Aplicar** al análisis de los problemas criterios profesionales basados
+    en el manejo de **instrumentos técnicos**.
+
+-   **Emitir informes** de asesoramiento sobre situaciones concretas de la
+    economía (internacional, nacional o regional) o de sectores de la
+    misma.
+
+-   Desarrollar **habilidades de aprendizaje** para emprender estudios
+    posteriores en el ámbito de la economía con un alto grado de
+    autonomía.
+
+En resumen: van a aprender a entender, estimar, dudar, validar,
+interpretar y comunicar.
+
+## Contenidos y planificación 
+
+REGRESIÓN (Profesora: Catalina García García)
+
+-   Sesión 1: El modelo de Regresión Lineal. Supuestos e Hipótesis. (*1
+    de diciembre*)
+-   Sesión 2: El Procedimiento de Estimación Mínimo Cuadrático.
+    Estimación Máximo Verosímil. (*1 de diciembre*)
+-   Sesión 3: Explotación de los Resultados de Estimación. Análisis de
+    la Varianza (ANOVA). Medidas de Ajuste y Diagnosis del Modelo. (*2
+    de diciembre*)
+-   Casos prácticos desarrollados con software libre econométrico. (*2
+    de diciembre*)
+
+INFERENCIA EN EL MODELO LINEAL (Profesora: Catalina García García)
+
+-   Sesión 4: El Papel de Supuesto de Normalidad de la las
+    Perturbaciones. Distribución de los Estimadores de los Parámetros en
+    el Muestreo. (*9 de diciembre*)
+
+-   Sesión 5: Inferencia en el Modelo de Regresión y Contraste de
+    Hipótesis. Estimación por Intervalo. Intervalos de Confianza. (*9 de
+    diciembre*)
+
+-   Sesión 6: Multicolinealidad. (*15 de diciembre*)
+
+-   Casos prácticos desarrollados con software libre econométrico
+    (Continuación) (*15 de diciembre*)
+
+TEMAS COMPLEMENTARIOS (Profesor Jorge Chica Olmo)
+
+-   Cambio Estructural y Estabilidad de los Parámetros. Test de Chow.
+
+-   Incumplimiento de las hipótesis básicas del modelo. Contraste de
+    normalidad en las perturbaciones.
+
+-   Estimación del Modelo Generalizado. Heterocedasticidad y
+    autocorrelación.
+
+-   Introducción a la econometría espacial y al análisis de datos
+    espaciales socio-económicos.
+    
+## Recursos
+
+- Plataforma Prado
+
+- [Guía multimedia para la elaboración de un modelo econométrico](www.ugr.es/local/jchica/Pagina2/Modelo/Modelo.html)
+
+- Gema Fernández-Avilés, José-María Montero. [Fundamentos de ciencia de datos con R](https://cdr-book.github.io/). Mc Graw Hill.
+
+- [Software de computación estadística R](https://www.r-project.org/)
+
+## Evaluación
+
+La evaluación de los conocimientos adquiridos por los alumnos se
+realizará teniendo en cuenta:
+
+1\. Cuestionario tipo test teórico-práctico (50%).
+
+2\. Asistencia y/o participación activa del estudiantado en clase (5%).
+
+3\. Trabajo y exposición (45%).
+
+La fecha prevista para el cuestionario y la presentación de trabajos es el **26 de enero de 2026**.

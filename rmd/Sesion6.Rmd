@@ -1,0 +1,553 @@
+---
+title: "Sesión 6: Multicolinealidad"
+author: Catalina García García 
+output:
+  pdf_document:
+    latex_engine: xelatex   # Usa XeLaTeX para mejor compatibilidad
+  html_document: default
+editor_options:
+  markdown:
+    wrap: 72
+bibliography: Referencias.bib
+header-includes:
+  - \usepackage{xparse}                # Para \NewDocumentCommand
+  - \usepackage[style=authoryear]{biblatex}  # Para citas y \citeproctext
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Previo: Paquetes necesarios
+
+```{r}
+library(car)
+library(multiColl)
+library(MASS)
+```
+
+# 1. Introducción
+
+El problema de multicolinealidad consiste en la existencia de relaciones
+lineales entre dos o más variables independientes del modelo lineal
+uniecuacional múltiple.
+
+-   Dependiendo de cómo sea dicha relación lineal hablaremos de
+    multicolinealidad *perfecta* o *aproximada*.
+-   Las principales *causas* que producen multicolinealidad en un modelo
+    son:
+    -   relación causal entre variables explicativas del modelo
+    -   escasa variabilidad en las observaciones de las variables
+        independientes
+    -   reducido tamaño de la muestra.
+
+Por ejemplo, la edad y la experiencia suelen presentar una alta relación
+ya que ambas evolucionan conjuntamente: a mayor edad se presupone mayor
+experiencia. Por tal motivo será difícil separar el efecto de cada una
+sobre la variable dependiente y que se produzca multicolinealidad debido
+a la relación causal existente entre dichas variables.
+
+## Multicolinealidad exacta
+
+La multicolinealidad exacta o perfecta hace referencia a la existencia
+de una relación lineal exacta entre dos o más variables independientes.
+
+Dicho tipo de multicolinealidad se traduce en el incumplimiento de una
+de las hipótesis básicas del modelo uniecuacional múltiple: la matriz
+$X$ no es de rango completo por columnas, esto es, $rg(X) < k$.
+
+El incumplimiento de dicha hipótesis no permite invertir la matriz
+$X^{t} X$, por lo que el sistema normal
+$$X^{t} X \cdot \beta = X^{t} y,$$ es compatible indeterminado, es
+decir, es imposible obtener una solución única para $\widehat{\beta}$
+(hay infinitas).
+
+**¿Qué hacer ante esta situación?**
+
+Evidentemente no se podrán estimar los coeficientes de las variables
+independientes, sin embargo, sí se podrá estimar una combinación lineal
+de los mismos. Y en tal caso no tenemos garantizado que se puedan
+recuperar a partir de éstas las estimaciones de los parámetros
+originales.
+
+**Tratamiento de la multicolinealidad exacta en R**
+
+*EJEMPLO: Usando la base de datos mtcars que contiene las siguientes
+variables:*
+
+*mpg = millas por galón –\> variable númerica*
+
+*cyl = cilindros hp = caballos de fuerza*
+
+*disp = Mide el volumen del motor y representa el poder que genera el
+motor*
+
+*wt = peso (1000 lbs)*
+
+*qsec = 1/4 milla de tiempo (Tiempo que se demora el carro en recorrer
+1/4 de milla)*
+
+*vs = tipo de cilindros (en V; en línea o Serie)*
+
+*am = Trasmisión (0=automático, 1=manual)*
+
+*gear = número de engranajes de la trasmisión*
+
+*carb = número de carburadores*
+
+*Estima un modelo que explique las millas por galon en función de los
+caballos y el peso expresado en libras y en kilogramos. Comenta el
+resultado obtenido.*
+
+```{r}
+data(mtcars)
+head(mtcars)
+summary(mtcars)
+mtcars$wt_kg <- mtcars$wt*100/2
+modelo <- lm(mpg ~ hp + wt+wt_kg, data = mtcars)
+```
+
+*Convierte la variable cyl en una variable cualitativa y estima el
+modelo incluyendo la variable dicótomica de cada una de las categorias.
+Estima ahora el mismo modelo, pero sin incluir el termino constante.
+Comenta los resultados.*
+
+```{r}
+mtcars$cyl <- as.factor(mtcars$cyl)
+dummies <- model.matrix(~ cyl - 1, data = mtcars)
+modelo <- lm(mpg ~ hp + wt + dummies, data = mtcars)
+modelo <- lm(mpg ~ hp + wt + dummies-1, data = mtcars)
+```
+
+## Multicolinealidad aproximada
+
+La multicolinealidad aproximada hace referencia a la existencia de una
+relación lineal aproximada entre dos o más variables independientes.
+
+En este caso, no se incumplirá la hipótesis básica de que la matriz $X$
+sea completa por columnas $(rg(X)= k)$, por lo que se podrá invertir
+$X^{t} X$ y obtener los estimadores por mínimos cuadrados ordinarios.
+Sin embargo, el determinante de $X^{t} X$ será muy próximo a cero, por
+lo que $( X^{t} X )^{-1}$ tenderá a tener valores altos.
+
+En consecuencia, cuando existe un problema de multicolinealidad no
+perfecta se presentan los siguientes problemas: - las varianzas de los
+estimadores son muy grandes. - al efectuar contrastes de significación
+individual no se rechazará la hipótesis nula, mientras que al realizar
+contrastes conjuntos si. - los coeficientes estimados serán muy
+sensibles ante pequeños cambios en los datos. - un coeficiente de
+determinación elevado.
+
+*EJEMPLO: A partir de la base de datos de Wissel que incluye información
+sobre las siguientes variables: D = deuda pendiente de hipoteca
+(billones de dólares) C = consumo personal (billones de dólares) I =
+ingresos personales (billones de dólares) Cr = crédito al consumidor
+pendiente (billones de dólares) Se pide estimar el modelo y comentar los
+resultados en relación con el contraste de significación individual y
+global.*
+
+```{r pressure, echo=FALSE}
+wissel = read.table("Wissel.txt", header=T, sep=";")
+head(wissel)
+summary(wissel)
+
+modelo = lm(D ~ C+I+Cr, data=wissel)
+summary(modelo)
+```
+
+*Se pide perturbar los datos y volver a estimar el modelo y comparar los
+resultados con el modelo estimado inicialmente.*
+
+```{r}
+#Función perturbar datos
+perturb <- function(x, media, dv, tol){
+  p = rnorm(length(x), media, dv)
+  x.p = x + p*tol*(norm(x,"2")/norm(p,"2"))
+  return(x.p)
+}
+
+X=as.matrix(wissel[,-1])
+tol = 0.01
+media = 10
+dv = 10
+
+x.p = matrix(-1, dim(X)[1], dim(X)[2])
+medias = matrix(-1, 1, dim(X)[2])
+for (i in 1:dim(X)[2]){
+  x.p[,i] = perturb(X[,i], media, dv, tol)
+  medias[i] = mean(abs(X[,i]-x.p[,i]))
+}
+medias
+
+reg.p = lm(wissel$D~x.p)
+summary(reg.p)
+```
+
+### Tipos de multicolinealidad aproximada
+
+Dentro de la multicolinealidad aproximada se puede realizar las
+siguientes clasificaciones:
+
+**En función de las variables que la generan:**
+
+-   \- *Multicolinealidad aproximada no esencial:* Una de las variables
+    explicativas tiene una relación lineal fuerte con el termino
+    independiente. \@salmeron2019diagnosis presenta que para que la
+    variabilidad de la variable explicativa sea lo suficientemente
+    pequeña para crear una relacion lineal fuerte con el termino
+    independiente el coeficiente de variación (CV) debe estar por debajo
+    de 0.1002506. En el caso de variables dicotómicas, la proporción de
+    unos podría ser una buena aproximación para medir la relación con el
+    termino independiente. La solución a este tipo de multicolinealidad
+    suele pasar por centrar la variable explciativa que esta
+    generandola.
+
+-   \- *Multicolinealidad aproximada esencial:* Dos variables
+    explicativas cualquiera (excluyendo el termino independiente) tienen
+    una relación lineal fuerte entre ellas.
+
+**En función del problema que la genera:**
+
+-   *Multicolinealidad aproximada provocada por la volatilidad
+    errática:* Viene provocada por un problema numérico y es
+    impredecible. Es decir esta relacionado con las caracteristicas de
+    los datos (tipo de muestra, tamaño de la muestra, etc.). En este
+    caso de dice que la matriz $X'X$ esta mal condicionada.
+
+-   *Multicolinealidad aproximada sistemática:* Viene provocado por un
+    problema estructural generado por una alta relación entre los
+    regresores y se dice que es predecible.
+
+# 2. Medidas de diagnóstico
+
+-   Una primera aproximación consiste en obtener los **coeficientes de
+    correlacion muestral simples** para cada par de variables
+    explicativas y ver si el grado de correlación entre ambas es alto.
+    No se puede usar con variables dicotómicas y solo detecta la
+    multicolinealidad de tipo esencial.
+
+-   Otra forma de detectar la colinealidad consiste en realizar la
+    regresión de cada una de las variables explicativas sobre el resto y
+    *analizar los* **coeficientes de determinación** *de cada
+    regresión*. Si alguno de estos coeficientes de determinación son
+    altos, estaría señalando la posible existencia de colinealidad.No se
+    puede usar con variables dicotómicas y solo detecta la
+    multicolinealidad de tipo esencial.
+
+-   El **factor inflactor de la varianza**, $FIV$, se define para cada
+    uno de los coeficientes como:
+    $$FIV(\widehat{\beta}_{i}) = \frac{1}{1 - R^{2}_{i}}, \quad
+      i=2,\dots,k,$$ donde $R^{2}_{i}$ es el coeficiente de
+    determinación obtenido al efectuar la regresión de $X_{i}$ sobre el
+    resto de las variables independientes del modelo. Valores del FIV
+    superiores a 10 hacen pensar en la posible existencia de
+    multicolinealidad en el modelo. No se puede usar con variables
+    dicotómicas y solo detecta la multicolinealidad de tipo esencial.
+
+-   El **número de condición**, $k(X)$, se define como la raíz cuadrada
+    del cociente entre el autovalor más grande de $X^{t}X$,
+    $\lambda_{max}$, y el más pequeño, $\lambda_{min}$. Esto es:
+    $$k(X) = \sqrt{\frac{\lambda_{max}}{\lambda_{min}}}.$$ Si dicho
+    número de condición toma un valor entre 20 y 30 estamos ante un
+    problema de multicolinealidad probable y se considera seguro si
+    supera 30.
+
+El número de condición detecta tanto la multicolinealidad de tipo
+esencial como la no esencial. Para diferenciar el tipo de
+multicolinealidad existente en el modelo, se podría calcular el número
+de condición de la matrix $X^{t}X$ que incluye el termino constante y el
+número de condición de dicha matrix pero sin incluir el termino
+constante. De esta manera, se podría identificar si es el termino
+constante el que esta generando la multicolinealidad. - Otra medida que
+permite detectar multicolinealidad del tipo no esencial es el
+coeficiente de variación.
+
+*EJEMPLO: A partir de la base de datos de Wissel concluye sobre la
+posible existencia de colinealidad a partir de:*
+
+-   *los coeficientes de correlación muestral*
+
+-   *El coeficiente de determinación de las regresiones de cada una de
+    las variables* $X_{i}$ *sobre el resto de las variables
+    independientes del modelo.*
+
+-   *A partir del FIV*
+
+-   *A partir del NC*
+
+*El calculo de los coeficientes de correlación muestral se hace a través
+de la función cor:*
+
+```{r}
+cor(X)
+```
+
+*Se puede realizar la regresión de cada una de las variables
+explicativas en función del resto y analizar a partir del coeficiente de
+determinación de dichas regresiones:*
+
+```{r}
+Reg_aux_C=lm(C~I+Cr, data=wissel)
+Reg_aux_I=lm(I~C+Cr, data=wissel)
+Reg_aux_Cr=lm(Cr~C+I, data=wissel)
+R2_C=summary(Reg_aux_C)$r.squared
+R2_I=summary(Reg_aux_I)$r.squared
+R2_Cr=summary(Reg_aux_Cr)$r.squared
+
+```
+
+*El FIV se puede calcular a partir del coeficiente de regresión obtenido
+en las regresiones auxiliares anteriores:*
+
+```{r}
+FIV_C=1/(1-R2_C)
+FIV_I=1/(1-R2_I)
+FIV_Cr=1/(1-R2_Cr)
+```
+
+*El calculo del FIV se puede realizar usando el paquete **car** y la
+función **vif**:*
+
+```{r}
+library(car)
+vif(modelo)
+```
+
+*Si se utiliza la función **kappa** para calcular el número de condición
+hay que observar en primer lugar que ofrece el valor sin la raiz
+cuadrada, por lo que los umbrales a utilizar se modificarian. Además, no
+trabaja con los datos en longitud unidad.*
+
+```{r}
+NC=kappa(modelo)^(1/2)
+```
+
+Alternativamente, el número de condición (NC) se puede calcular usando
+la siguiente función:
+
+```{r}
+lu <- function(X){
+	Xlu = matrix( , nrow=dim(X)[1], ncol=dim(X)[2])
+	for(i in 1:dim(X)[2]){
+		Xlu[,i] = X[,i]/norm(X[,i],"2")	
+	}
+	return(Xlu)
+}
+
+NC <- function(X){
+  X = lu(X)
+  XX = crossprod(X)
+  landas = eigen(XX)[[1]]
+  nc = sqrt(max(landas)/min(landas))
+  return(nc)
+}
+#sin incluir el termino independiente
+NC(X)
+#incluyendo el termino independiente
+x = cbind(array(1,length(D)),X)
+NC(x)
+((NC(x)-NC(X))/NC(x))*100
+
+```
+
+Igualmente, se podría calcular el coeficiente de variación de las
+variables explicativas:
+
+```{r}
+cv <- function(x) { (sd(x) / mean(x)) * 100 }
+cv(wissel$C)
+cv(wissel$I)
+cv(wissel$Cr)
+```
+
+Grafico del FIV/CV
+
+Estas funciones estan implementadas en el paquete *Multicoll*
+
+Por otra parte, una manera de superar las limitaciones del FIV es usar
+la versión redefinida del mismo que permite utilizarlo con variables
+dicotómicas y ademas permite la detección de multicolinealidad de tipo
+no esencial.
+
+## Paquete *multiColl*
+
+El paquete *multiColl* tiene implementadas estas funciones para el diagóstico automático de la multicolinealidad y además permite señalar si el conjunto de datos tiene variables dicotómicas para darle el tratamiento adecuado:
+
+Para usarlo, es preciso
+
+```{r}
+library(multiColl)
+attach(wissel)
+n <- length(C)
+cte = rep(1, n)
+X=cbind(cte,C,I,Cr)
+multiCol(X)
+```
+
+
+# 3. Tratamiento de la multicolinealidad
+
+Algunas de las posibles soluciones al problema de multicolinealidad son
+las siguientes:
+
+-   Si la multicolinealidad es **errática**, la solución pasa por mejorar el
+    diseño muestral aumentando el tamaño y/o variabilidad de la muestra.
+
+-   Si la multicolinealidad es **sistemática** de tipo **no esencial**, la
+    solución seria centrar con respecto a la media, la variable
+    causante.
+
+-   Si la multicolinealidad es **sistemática de tipo esencial**, se puede
+    eliminar la/las variable/s causante/s, utilizar información a priori
+    para estimar por minimos cuadrados restringidos o utilizar métodos
+    de estimación alternativos a OLS.
+
+EJEMPLO: A partir de los datos del ejemplo de Ramanathan 9-1 de Gretl,
+estima un modelo que explique la demanda de helado en función de los
+ingresos, el precio y la temperatura. Obtén las distintas medidas de
+diagnóstico de la multicolinealidad y propón una solución en caso de que
+exista multicolinealidad.
+
+Estimación del modelo:
+
+```{r}
+icecream = read.table("data9-1.txt", header=T, sep="", stringsAsFactors = FALSE)
+head(icecream)
+summary(icecream)
+modelo=lm(demand~income+price+temp, data=icecream)
+summary(modelo)
+```
+
+Uso del paquete multiColl para el diagnóstico de la multicolinealidad:
+
+```{r Calculo del VIF}
+cte = array(1,length(icecream$demand))
+X = cbind(cte,icecream[,-(1)])
+multiCol(X)
+```
+Solución centrar variable:
+
+```{r}
+icecream$price=icecream$price-mean(icecream$price)
+modelo1=lm(demand~income+price+temp, data=icecream)
+summary(modelo1)
+X = cbind(cte,icecream[,-(1)])
+multiCol(X)
+```
+
+## 3.1. Estimación cresta
+
+@Hoerl1970b y @Hoerl1970a proponen la **estimación cresta**(ridge) cuyos
+estimadores se obtienen como:
+$$\hat{\boldsymbol{\beta}}_R(k)=\left(\mathbf{X}'\mathbf{X}+k\mathbf{I}\right)^{-1}\mathbf{X}'\mathbf{Y}, \quad k\geq 0.$$
+Esta técnica tiene dos problemas importantes: es arbitraria y los
+estimadores obtenidos no son interpretables.
+
+Además, una vez aplicada la estimación cresta, se hace necesario
+comprobar si efectivamente se ha mitigado la colinealidad.
+
+Tradicionalmente, se habia extendido la expresión del FIV usado en OLS
+al ridge pero se ha comprobado que esa expresión es erronea pudiendo
+ofrecer valores del FIV incluso inferiores a uno.
+
+@garcia2015collinearity propusieron la siguiente expresión para calcular el FIV tras
+la aplicación del estimador cresta (para $p=2$):
+$$VIF_R(k,n)=\frac{1}{1-R^2_i}=\frac{\left[(n+2)(1+k)-k\right]^2}{(n+2)^2\left[(1+k)^2-\rho^2\right]-2(n+2)k(1+k-\rho)}$$
+
+## 3.2. Estimación alzada
+
+A partir del siguiente modelo con $n$ observaciones y dos variables
+explicativas
+$$\mathbf{y}=\beta_1 \mathbf{x}_1+\beta_2 \mathbf{x}_2+\mathbf{u}$$ la
+**estimación alzada** ha sido presentada por @Garcia2010 y @Garcia2016 y
+trata la colinealidad desde un punto de vista geométrico teniendo en
+cuenta que la colinealidad aparece porque los vectores
+${{\mathbf{x}}_{1}}$ y ${{\mathbf{x}}_{2}}$ estan geométricamente cerca.
+
+Asi, se puede decir que $\mathbf{x}_1=\rho\mathbf{x}_2+\mathbf{e}_1$ con
+$\mathbf{e}_1 \bot \mathbf{x}_2$. Entonces, el vector alzado se denota
+como $\tilde{\mathbf{x}}_1$, y se define como:
+
+$$\tilde{\mathbf{x}}_1=\mathbf{x}_1+\lambda\mathbf{e}_1.$$ Es evidente
+que el angulo $\theta_{2}$ entre $\tilde{\mathbf{x}}_1$ y
+$\mathbf{x}_2$, será mayor que el angulo $\theta_{1}$ entre
+$\mathbf{x}_1$ y $\mathbf{x}_2$.
+
+Asi, la correlación entre ambos vectores sera mayor y la colinealidad se
+habrá mitigado.
+
+Cuanto mayor sea el parámetro $\lambda$ mayor será el angulo entre los
+vectores y menor la correlación.
+
+Es importante seleccionar correctamente el valor de $\lambda$.
+
+*EJEMPLO: A partir de los datos obtenidos del fichero* $intqrt$ *de
+Wooldridge se pide:*
+
+*- obtener un modelo que estime los rendimientos de bonos del tesoro a
+12 meses en función de los rendimientos a tres y seis meses.*
+
+*- Interpretar los resultados y analizar en terminos de bondad de
+ajuste, significatividad y signos de los coeficientes estimados. Razona
+si te parecen adecuados.*
+
+*- Calcular el FIV e intrepretar.*
+
+*- Aplicar el estimador cresta*
+
+*- Aplicar la estimación alzada para* $\lambda=2$*,* $\lambda=3.5$ *y*
+$\lambda=10$ *y comentar los resultados.*
+
+```{r}
+intqrt = read.table("intqrt.txt", header=T, sep="", stringsAsFactors = FALSE)
+head(intqrt)
+summary(intqrt)
+modelo=lm(r12~r3+r6, data=intqrt)
+sigma2 = as.numeric(summary(modelo)[6])^2
+summary(modelo)
+```
+
+Estimar mediante el estimador cresta:
+
+```{r}
+install.packages("MASS")
+library(MASS)
+modelo_rr = lm.ridge(r12~r3+r6, lambda=seq(0, 0.1, 0.001), data=intqrt)
+summary(modelo_rr)
+coef(modelo_rr)
+select(modelo_rr)
+nGCV <- which.min(modelo_rr$GCV)
+
+modelo_rr_def=lm.ridge(r12~r3+r6, lambda=nGCV, data=intqrt)
+
+```
+
+## 3.3. Estimador ortogonal (residualization)
+
+La regresión ortogona fue presentada por @novales2015tratamiento para el modelo:
+$$\mathbf{y} = \beta_{1} \mathbf{x}_{1} + \beta_{2} \mathbf{x}_{2} + \mathbf{u}$$
+donde las variables están estandarizadas. Dicha metodología se basa en
+sustituir una de las variables exógenas del modelo de regresión (aquella
+considerada menos importante) por sus componentes no explicados por la
+otra variable exógena (considerada más relevante para el fenómeno que se
+está intentando explicar).
+
+Considerando que $\mathbf{x}_{1}$ tiene mayor importancia que
+$\mathbf{x}_{2}$, por lo que se desea mantenerla intacta, se estima la
+regresión auxiliar en la que la $\mathbf{x}_{1}$ aparezca como
+independiente. Al estimar esta regresión auxiliar por MCO se consigue
+expresar la $\mathbf{x}_{2}$ como una combinación de $\mathbf{x}_{1}$ y
+los residuos del modelo, esto es,
+$\mathbf{x}_{2} = \widehat{\alpha} \mathbf{x}_{1} + \mathbf{e}$. Dichos
+residuos, que son ortogonales a $\mathbf{x}_{1}$, sustituyen a
+$\mathbf{x}_{2}$ en el modelo original dando lugar al modelo ortogonal:
+$$\mathbf{y} = \beta_{1O} \mathbf{x}_{1} + \beta_{2O} \mathbf{e} + \mathbf{u}$$
+y se interpretan como la parte de la segunda variable que no tiene
+relación con la primera.
+
+### Tarea:
+A partir de los datos obtenidos del fichero $intqrt$ de
+Wooldridge se pide aplicar la estimación ortogonal y comentar los
+resultados.
+
+## Referencias

@@ -1,0 +1,251 @@
+---
+title: 'Sesion 0: Introducción a la Econometría'
+author: "Catalina García García"
+bibliography: Referencias.bib
+output:
+  pdf_document:
+    latex_engine: xelatex
+  html_document: default
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Introducción a la Econometría
+
+::: flushright
+*¿Pueden sustituirse las letras griegas de las construcciones
+matemáticas de los economistas teóricos más sofisticados por números?*
+[@johnson1989].
+:::
+
+## 1. Econometría y modelos econométricos
+
+La Estadística juega un papel importante en cualquier ciencia empírica a
+la hora de estimular la formulación de modelos y contrastarlos. En la
+ciencia económica este papel se hace especialmente importante hasta el
+punto de que la necesidad de extender la Estadística ha dado lugar al
+nacimiento de una disciplina nueva que hoy goza de una gran vitalidad:
+la Econometría.\
+El concepto moderno de "Econometría" se le atribuye a @Frisch1926 aunque
+fue en el primer volumen de la revista *Econometrica*, de la que era
+editor, donde asentó el concepto de econometría:
+
+> ...su definición queda implícita en los objetivos que impulsaron la
+> Sociedad Econométrica y que están recogidos en la sección I de la
+> constitución de la misma. La Sociedad Econométrica es una sociedad
+> internacional dedicada al avance de la Teoría Económica en su relación
+> con la Estadı́stica y las Matemática... Su principal objetivo es
+> promover estudios que conduzcan a la unificación de los enfoques
+> teórico-cuantitativos y empírico cuantitativos en el estudio de los
+> problemas económicos.
+
+Esta descripción de los objetivos de la Sociedad no constituye
+propiamente una definición pero indica el objeto de la Econometría: el
+estudio cuantitativo de los problemas económicos". De entre la multitud
+de definiciones existentes en la literatura, se podría destacar la
+aportada por @Judge1985:
+
+> La Econometrı́a, usando la Teorı́a Económica, las Matemáticas y la
+> Inferencia Estadı́stica como fundamentos analı́ticos, y los datos
+> económicos como la base informativa, proporciona una base para:
+>
+> 1.  Modificar, refinar o posiblemente refutar las conclusiones en el
+>     cuerpo de conocimientos conocido como Teorı́a Económica.
+>
+> 2.  Conseguir signos, magnitudes y afirmaciones de calidad para los
+>     coeficientes de las variables en las relaciones económicas, de
+>     modo que esta información puede usarse como base para la elección
+>     y toma de decisiones.
+
+Para terminar, se podría definir como una rama de la Economía que
+aglutina a la Teoría Económica, las Matemáticas, la Estadı́stica y la
+Informática para estudiar y analizar fenómenos económicos. Puede decirse
+que constituye en sı́ misma una disciplina dentro de la Economı́a y a la
+vez una potente herramienta que tanto los economistas como otros muchos
+investigadores sociales utilizan para el estudio de sus problemas
+concretos. El principal propósito de la Econometrı́a es proporcionar un
+sustrato empı́rico a la Teoría Económica.
+
+Para ello, es necesario distinguir entre los conceptos de "modelo
+económico" y "modelo econométrico":
+
+**Modelo económico:** Un modelo económico es una representación
+simplificada de la realidad económica mediante la expresión matemática
+de una determinada teoría económica. Así, por ejemplo, según la teoría
+Keynesiana, el consumo depende de la renta, por lo que se puede
+establecer el siguiente modelo económico:
+
+$$
+Consumo = f(Renta)
+$$
+
+**Modelo econométrico**: Un modelo econométrico es un modelo económico
+que se estudia desde un punto de vista empírico asumiento que la
+relación entre las variables no es exacta (no se puede estudiar
+exclusivamente como una función matemática) sino que se asume que hay
+cuestiones no observables y de caracter aleatorio que afectan a la
+variable que se desea explicar y que no son conocidas. Esas cuestiones
+se incoporan como un termino conocido como perturbación aleatoria
+(normalmente denotada como $u$) y que es la diferencia clave entre un
+modelo económico y un modelo econométrico. La incorporación de la
+perturbación aleatoria en el modelo es la que motiva la necesidad de
+usar la ciencia estadística en el estudio de los modelos econométricos
+además de la ciencia matemática. Así, suponiendo que la relación es
+lineal e introduciendo la perturbación aleatoria $u_{i}$, se obtiene el
+siguiente modelo econométrico:
+
+$$
+Consumo_{i} = \beta_{1} + \beta_{2} \cdot Renta_{i} + u_{i}.
+$$
+
+## 2. Fases del método econométrico
+
+Las fases de un modelo econométrico son:
+
+1.  **Especificación**: En esta fase se propone la forma matemática de
+    la relación que liga las variables presentes en el modelo y la
+    perturbación aleatoria. También debe decidirse el número de
+    ecuaciones y variables que forman el modelo. Todo ello se realizará
+    partiendo de la Teoría Económica.
+
+Siguiendo con el ejemplo anterior de la Teoría Keynesiana, el consumo
+depedenderá de la renta cuya forma matemática vendría dada por:
+
+$$Consumo_i = \beta_{1} + \beta_{2} \cdot Renta_i.$$
+
+mientras que econometricamente se expresaría como:
+
+$$Consumo_i = \beta_{1} + \beta_{2} \cdot Renta_i + u_i.$$
+
+2.  **Estimación**: Esta fase consiste en la obtención de valores
+    numéricos de las cantidades constantes del modelo econométrico
+    ($\beta_1$ y $\beta_2$ en el ejemplo anterior). Por tanto, será
+    necesario disponer de información empírica sobre el fenómeno (datos)
+    y haber decidido el método de estimación a usar. En esta fase se
+    obtiene la estimación de la relación especificada en el paso
+    anterior de manera que:
+
+$$\hat{Consumo_i} = \beta_{1} + \beta_{2} \cdot Renta_i$$
+
+donde $\hat{\beta}_{1}$ y $\hat{\beta}_{2}$ son los estimadores de
+$\beta_{1}$ y $\beta_{2}$, respectivamente.
+
+3.  **Validación**: En esta fase se evalúan los resultados obtenidos en
+    la etapa anterior para decidir si los mismos son o no aceptables
+    tanto desde el punto de vista de la teoría económica (magnitudes,
+    signos, etc) como desde el punto de vista estadístico (validez del
+    modelo).
+
+4.  **Explotación**: Si el modelo es aceptado, éste puede ser usado para
+    la predicción y contrastar la permanencia de la estructura estimada.
+
+## 3. Componentes de un modelo econométrico
+
+Los principales componentes de un modelo econométrico son:
+
+-   **Variables**: Se distingue entre:
+
+    -   variables *observables* (aquellas de las que se disponen de
+        datos) y *no observables* (la perturbación aleatoria).
+    -   A su vez, dentro de las variables observables se encuentran:
+        -   las variables *dependientes*, *explicadas* o *endógenas*
+            (aquellas que están influidas por otras variables y que se
+            suelen notar como $Y$) y
+        -   variables *independientes*, *explicativas* o *exógenas*
+            (aquellas que no están influidas por otras y que se suelen
+            notar como $X_j$, con $j=1,2,...,k$).
+    -   Por otro lado, no todas serán de tipo *cuantitativo* sino que a
+        menudo es interesante trabajar con variables *cualitativas*
+        como, por ejemplo, sexo (hombre/mujer), departamento (comercial,
+        administración, producción), medio publicitario (internet,
+        prensa, televisión), etc.
+
+-   **Parámetros**: Los parámetros son las cantidades fijas o constantes
+    del modelo econométrico que se desean estimar: los coeficientes de
+    las variables ($\beta$) y la varianza de la perturbación aleatoria
+    ($\sigma_u^2$).
+
+-   **Ecuaciones**: Las relaciones entre las distintas variables se
+    explicitarán mediante una o más ecuaciones.
+
+Es importante resaltar que tanto las variables explicativas ($X_j$) como
+los parámetros ($\beta_j$) son valores fijos. La perturbación aleatoria
+sin embargo, es una variable aleatoria como su mismo nombre indica, y,
+por tanto la variable dependiente al depender de la perturbación
+aleatoria tambien será una variable aleatoria en el modelo econométrico
+teórico. Por ello, interesará calcular su valor esperado y su varianza.
+Por otra parte, el valor de los parámetros es desconocido y por ello se
+estima mediante una metodología que se expondrá en las siguientes
+sesiones. Los estimadores de los parámetros ($\hat{\beta}_j$) no serán
+valores fijos sino aleatorios y, por tanto, es interesante conocer su
+valor esperado y varianza.
+
+## 4. Naturaleza de la información utilizada en Econometría
+
+Los datos económicos suelen ser de clases muy variadas, siendo los tipos
+más importantes los siguientes:
+
+-   **Datos de corte transversal**: son un conjunto de datos formado por
+    unidades (individuos, empresas, regiones, etc) observados en un
+    momento determinado (día, mes, trimestre, año, etc). Por ejemplo, el
+    consumo de treinta familias en un año en concreto.
+
+    | Familia | Consumo | Renta  |
+    |---------|---------|--------|
+    | 1       | 10.000  | 25.000 |
+    | 2       | 12.000  | 27.000 |
+    | 3       | 15.000  | 30.500 |
+    | ...     |         |        |
+    | 30      | 28.000  | 45.600 |
+
+    : Ejemplo de datos transversales
+
+-   **Datos de series temporales**: son un conjunto de datos formado por
+    observaciones de una misma variable a lo largo del tiempo. Por
+    ejemplo, el consumo mensual de una familia a lo largo de quince
+    años.
+
+    | Año  | Consumo | Renta  |
+    |------|---------|--------|
+    | 2000 | 12.000  | 24.000 |
+    | 2001 | 12.900  | 26.000 |
+    | 2002 | 13.890  | 29.000 |
+    | ...  |         |        |
+    | 2014 | 15.230  | 36.000 |
+
+    : Ejemplo de serie temporal
+
+-   **Datos de panel o longitudinales**: son un conjunto de datos que
+    combinan una dimensión temporal con otra transversal. Por ejemplo,
+    el consumo anual de 30 familias a lo largo de cinco años.
+
+| Familia | Año  | Consumo | Renta  |
+|---------|------|---------|--------|
+| 1       | 2015 | 12.000  | 24.000 |
+| 1       | 2016 | 12.900  | 26.000 |
+| 1       | 2017 | 13.890  | 29.000 |
+| 1       | 2018 | 14.780  | 31.020 |
+| 1       | 2019 | 15.200  | 32.600 |
+| 2       | 2015 | 24.000  | 48.000 |
+| 2       | 2016 | 26.000  | 51.000 |
+| 2       | 2017 | 27.150  | 52.630 |
+| 2       | 2018 | 28.300  | 53.260 |
+| 2       | 2019 | 29.060  | 54.900 |
+| ...     |      |         |        |
+| 30      | 2015 | 9.025   | 19.000 |
+| 30      | 2016 | 10.123  | 21.500 |
+| 30      | 2017 | 12.360  | 26.000 |
+| 30      | 2018 | 15.900  | 30.000 |
+| 30      | 2019 | 18.000  | 36.000 |
+
+: Ejemplo de datos de panel
+
+Habrá que atender al tipo de datos que se analicen ya que dependiendo de
+su naturaleza se podrán aplicar unos u otros métodos econométricos.
+
+## 5. Referencias

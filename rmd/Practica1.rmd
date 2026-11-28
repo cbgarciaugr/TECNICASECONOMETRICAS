@@ -1,0 +1,179 @@
+---
+title: "Práctica 1: Estimación en Modelos de Regresión Lineales"
+author: "Catalina B. Garcia-García"
+output: html_document
+---
+# Preliminares
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+if(!require(readxl)) install.packages("readxl", repos = "https://cloud.r-project.org")
+if(!require(ggplot2)) install.packages("ggplot2", repos = "https://cloud.r-project.org")
+```
+
+##  Objetivos
+
+1. Comprender el concepto de perturbación, residuo y la importancia de una buena especificación de un modelo econométrico.
+2. Aprender a estimar un modelo econométrico mediante la función *lm* de R.
+3. Interpretación de los coeficientes estimados. 
+
+## Datos
+
+Vamos a trabajar con la base de datos de Greene denominada "greene8_3"
+
+```{r}
+library(readxl)
+datos= read_excel('greene8_3.xlsx')
+```
+
+Esta base de datos procede del estudio de Solow (1957) en relación con la función de producción. Contamos con información sobre  la producción agregada por trabajador/hora (q), un ratio sobre el capital agregado/trabajo (k) y un índice tecnológico (A).
+
+## Estadísticos Descriptivos
+
+Se pueden obtener los estadísticos descriptivos básicos usando la función *summary*:
+
+```{r}
+summary(datos)
+```
+Igualmente, se puede obtener la matriz de correlaciones entre las variables:
+```{r}
+cor(datos)
+```
+Y, mediante el paquete *corrplot* se puede obtener un gráfico de dicha matriz:
+```{r}
+library(corrplot)
+corrplot(cor(datos), method = "color", type = "upper", 
+         tl.col = "black", tl.srt = 45, 
+         addCoef.col = "white", number.cex = 0.8)
+```
+Podemos hacer un gráfico de la nube de puntos entre cada una de las variables explicativas y la explicada:
+
+```{r}
+library(ggplot2)
+ggplot(datos, aes(x = k, y = q)) +
+  geom_point(color = "blue") +
+  labs(title = "q vs k", x = "k", y = "q") +
+  theme_minimal()
+```
+
+```{r}
+ggplot(datos, aes(x = A, y = q)) +
+  geom_point(color = "red") +
+  labs(title = "q vs A", x = "A", y = "q") +
+  theme_minimal()
+```
+
+## Estimación del modelo 
+
+Vamos a ajustar el modelo que explique la producción agregada por trabajador/hora (q) en función del ratio sobre el capital agregado/trabajo (k) y el índice tecnológico:
+$$q_t=\beta_1+\beta_2k_t+\beta_3A_t+u_t$$
+Para estimar dicho modelo usamos la función *lm*. Se puede obtener los principales resultados de la estimación mediante la función *summary*:
+```{r}
+modelo1=lm(q~k+A, data=datos)
+summary(modelo1)
+```
+Así, se observa que el modelo estimado tiene la siguiente expresión:
+$$\hat{q}_t=-0.295445+0.0956250k_t+0.717229A_t$$
+
+## Interpretación de los estimadores
+
+En cuanto a la interpretación de los estimadores:
+
+- El termino independiente (-0.295445) representa el valor esperado de producción agregada por trabajador/hora (q) cuando tanto el capital agregado por trabajador (k) como el índice tecnológico (A) toman el valor 0. En este contexto económico, un capital agregado nulo y un índice tecnológico nulo no son realistas, así que el término independiente no tiene una interpretación práctica directa, sino que sirve como punto de referencia para la ecuación de regresión.
+- El estimador asociado a la variable k tiene la siguiente interpretación: un aumento de 1 unidad en el capital por trabajador se asocia con un aumento promedio de 0.0956 unidades en la producción por trabajador/hora, manteniendo A constante.
+- El estimador asociado a la variable A tiene la siguiente interpretación: un aumento de 1 unidad en el índice tecnológico se asocia con un aumento promedio de 0.7172 unidades en la producción por trabajador/hora, manteniendo k constante.
+
+Se observa que el efecto de la tecnología sobre la productividad es mucho mayor que el efecto del capital. Esto resalta la importancia de la tecnología como motor del crecimiento en la función de producción.
+
+## Residuos y variable estimada
+
+Vamos a guardar los residuos de dicha estimación y a representarlos graficamente:
+```{r}
+residuos1=resid(modelo1)
+library(ggplot2)
+plot(datos$year, residuos1, type = "l", col = "blue", lwd = 2,
+     xlab = "Año", ylab = "Residuos modelo 1",
+     main = "Residuos de la regresión q ~ k + A")
+```
+
+Del modelo se pueden extraer tambien los valores estimados: 
+
+```{r}
+q_estimada_modelo1<- fitted(modelo1)
+```
+
+```{r}
+df <- data.frame(
+  año = rep(datos$year, 2),
+  valor = c(q_estimada_modelo1, datos$q),
+ variable = rep(c("Variable estimada", "Variable observada"), each = nrow(datos))
+)
+
+ggplot(df, aes(x = año, y = valor, color = variable)) +
+  geom_line(linewidth = 1) +
+  labs(title = "Variable estimada vs observada", x = "Año", y = "Valor") +
+  theme_minimal()
+```
+
+## Ejercicios propuestos
+
+A partir de la práctica anterior, se pide:
+
+- Calcular a mano el valor estimado de la variable q para la primera observación.
+
+- Calcular a mano el residuo de la primera observación.
+
+## Importancia de una buena especificación.
+
+Vamos a repetir el análisis anterior, pero sin incorporar la variable indice tecnológico, que se ha comprobado que es una variable especialmente relevante en el modelo. 
+
+
+```{r}
+modelo2=lm(q~k, data=datos)
+summary(modelo2)
+```
+
+```{r}
+library(ggplot2)
+residuos2=resid(modelo2)
+df <- data.frame(
+  año = rep(datos$year, 2),
+  valor = c(residuos2, datos$A),
+ variable = rep(c("Residuos", "A"), each = nrow(datos))
+)
+
+ggplot(df, aes(x = año, y = valor, color = variable)) +
+  geom_line(linewidth = 1) +
+  labs(title = "Residuos de q~k y variable a", x = "Año", y = "Valor") +
+  theme_minimal()
+```
+
+¿Encuentras algún patrón de comportamiento en los residuos? ¿A qué crees que puede deberse?
+
+## Uso de variables dicotómicas
+
+Los datos se refieren a Estados Unidos durante el período 1909-1949. En este contexto histórico tuvieron lugar la Primera Guerra Mundial (1914–1918) y la Segunda Guerra Mundial (1939–1945), en las cuales Estados Unidos participó principalmente entre 1917–1918 y 1941–1945.
+
+Podríamos crear una variable dicotómica que diferencie entre años de guerra y años de paz:
+
+```{r}
+datos$guerra <- ifelse(datos$year %in% c(1914:1918, 1939:1945), 1, 0)
+```
+A continuación, dicha variable explicativa puede ser incluida en la regresión para ver si los años de guerra afectaron a la producción:
+
+```{r}
+modelo3 <- lm(q ~ k + A + guerra, data = datos)
+summary(modelo3)
+```
+Podríamos igualmente crear la interacción entre las variables explicativas y la dicótomica, para analizar no solo si hay un cambio en la ordenada, sino tambien si el efecto de cada una de las variables explicativas es diferente en los periodos de guerra y los de paz:
+
+```{r}
+datos$k_guerra <- datos$k * datos$guerra
+datos$A_guerra <- datos$A * datos$guerra
+```
+Una vez creadas las variable interacción, se pueden incluir en el modelo:
+```{r}
+modelo_interaccion <- lm(q ~ k + A + guerra + k_guerra + A_guerra, data = datos)
+summary(modelo_interaccion)
+```
+## Ejercicio propuesto
+Repetir el análisis de la variable dicotómica pero solo considerando los años en los que EEUU participó activamente en la primera y segunda guerra mundial. 

@@ -1,0 +1,125 @@
+---
+title: "Sesion 1: El modelo de Regresión Lineal. Supuestos e hipótesis"
+author: "Catalina García García"
+bibliography: Referencias.bib
+output:
+  pdf_document:
+    latex_engine: xelatex
+  html_document: default
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## 1. Planteamiento del modelo
+
+El **modelo lineal uniecuacional múltiple** analiza la relación lineal entre una variable dependiente \(Y\) y un conjunto de variables independientes \(X_j\), \(j=1,\dots,k\), más un término aleatorio \(u\). Con una muestra de tamaño \(n\), el modelo se expresa como:
+
+$$
+Y_i = \beta_1 + \beta_2 X_{2i} + \beta_3 X_{3i} + \dots + \beta_k X_{ki} + u_i, 
+\quad i=1,\dots,n,
+$$
+
+donde se incluye un **término constante** (\(\beta_1\)) con \(X_{1i} = 1, \forall i\).  
+
+- Subíndice \(i\) → observaciones transversales  
+- Subíndice \(t\) → series temporales
+
+El modelo puede escribirse en **forma matricial**:
+
+$$
+\mathbf{Y} = \mathbf{X}\boldsymbol{\beta} + \mathbf{u},
+$$
+
+donde:
+
+| Símbolo | Dimensiones | Significado |
+|---------|------------|------------|
+| \(\mathbf{Y}\) | \(n \times 1\) | vector de variable dependiente |
+| \(\mathbf{X}\) | \(n \times k\) | matriz de variables explicativas (con columna de unos para constante) |
+| \(\boldsymbol{\beta}\) | \(k \times 1\) | vector de coeficientes a estimar |
+| \(\mathbf{u}\) | \(n \times 1\) | vector de perturbaciones aleatorias |
+
+
+
+**Ejemplo de matriz \(\mathbf{X}\) con 3 variables explicativas y constante:**
+
+$$
+\mathbf{X} = 
+\begin{bmatrix}
+1 & X_{21} & X_{31} & X_{41} \\
+1 & X_{22} & X_{32} & X_{42} \\
+\vdots & \vdots & \vdots & \vdots \\
+1 & X_{2n} & X_{3n} & X_{4n} \\
+\end{bmatrix}, 
+\quad 
+\boldsymbol{\beta} = 
+\begin{bmatrix} \beta_1 \\ \beta_2 \\ \beta_3 \\ \beta_4 \end{bmatrix}, 
+\quad
+\mathbf{u} = 
+\begin{bmatrix} u_1 \\ u_2 \\ \vdots \\ u_n \end{bmatrix}.
+$$
+
+## 2. Hipótesis del modelo
+
+Consideraremos las siguientes **hipótesis básicas** en el modelo
+lineal uniecuacional múltiple:
+
+1.  El vector $y$ se puede expresar como combinación lineal de las variables explicativas más un vector de perturbación.
+
+2.  No hay relación entre variables independientes y la perturbación aleatoria, es decir,
+    $$Cov ( u_{n \times 1}, X_{i} ) = 0_{n\times n}.$$
+
+3.  La matriz $X$ es no estocástica y de rango completo por columnas, es decir, $rg(X) = k$ (como consecuencia $n > k$ y las columnas de $X$, es decir, $X_{i}$, $i=1,\dots,n$, son linealmente independientes). 
+
+4.  Las perturbaciones aleatorias son esféricas, es decir:
+
+4.1 Está centrada: $$E[u_{i}] =0, \ i=1,\dots,n$$
+
+4.2 Es homoscedástica:
+$$Var(u_{i}) =  E[u_{i}^{2} ] = \sigma^{2},  \ i=1,\dots,n $$
+
+4.3 Es incorrelada:
+$$Cov(u_{i}, u_{j}) = E[u_{i} \cdot u_{j}] = 0,  \ \forall i \not= j, i,j=1,\dots,n $$
+
+
+El incumplimiento de la hipótesis (3) da lugar a la existencia de colinealidad perfecta. 
+Igualmente, el incumplimiento de las hipótesis (4.b) y (4.c) dan lugar a la existencia de heterocedasticidad y autocorrelación, respectivamente.
+
+Además de estas hipótesis, para llevar a cabo lo que se conoce como inferencia tradicional (intervalos de confianza y contrastes de hipótesis basados en una distribución estadística) se impondrá como hipótesis adicional que la perturbación aleatoria se distribuya según una distribución Normal de media 0 y varianza $\sigma^2I$.
+
+## 3. Actividad de conexión con la realidad económica
+
+Objetivo: Aplicar los conceptos del modelo lineal a situaciones económicas reales, seleccionando variables relevantes y anticipando posibles problemas en la estimación. Instrucciones para los estudiantes:
+
+- Formen grupos de 2 personas.
+
+- Cada grupo debe formular una pregunta económica concreta que pueda responderse mediante un modelo lineal múltiple.
+
+Ejemplos de preguntas:
+
+- ¿Cómo afectan el salario y la educación al gasto en consumo?
+
+- ¿Qué factores determinan el precio de una vivienda en una ciudad?
+
+- ¿Qué variables influyen en el rendimiento de un producto financiero?
+
+Para su pregunta:
+
+1. Identifiquen las variables explicativas más relevantes. Justifiquen brevemente por qué cada variable podría influir en la variable dependiente.
+
+- Ejemplo (precio de vivienda): superficie, barrio/calidad, edad del inmueble, número de habitaciones.
+
+2. Reflexionen sobre posibles problemas prácticos en la estimación:
+
+- **Multicolinealidad**: dos o más variables explicativas están fuertemente correlacionadas (p. ej., superficie y número de habitaciones).
+
+- **Heterocedasticidad**: la varianza de los errores no es constante (p. ej., a mayor salario mayor dispersión en el gasto en consumo).
+
+- **Autocorrelación**: los errores están correlacionados entre observaciones consecutivas (p. ej., series temporales de inflación mensual).
+

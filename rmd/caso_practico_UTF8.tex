@@ -1,0 +1,206 @@
+%\documentclass[xcolor=dvipsnames,10pt,t]{beamer}
+\documentclass[10pt,t]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{float}
+\usepackage[latin1]{inputenc}
+\usecolortheme[rgb={0.97,0.53,0.32}]{structure}
+%\usepackage[spanish]{babel}
+\usepackage{amsthm}
+%\usepackage{colortbl}
+\usepackage{subfigure}
+\usepackage{multicol}
+\usepackage[final]{epsfig}
+%\usecolortheme[named=OrangeRed]{structure}
+%\useoutertheme{shadow}
+\setbeamercolor{normal text}{fg=black}
+\usepackage{fancybox}
+\setlength{\columnsep}{1mm}
+\newtheorem{Teorema}{Teorema}
+\pagenumbering{roman}
+%\usetheme{Madrid}
+%\usetheme{Singapore} %con este no funcionan los teoremas
+\usetheme{Darmstadt} %Este es el que mas me gusta
+\setbeamertemplate{items}[ball] \setbeamersize{text margin left=5mm}
+\setbeamersize{text margin right=5mm}
+\usepackage{ragged2e} % para justificar el texto
+
+\title[TÉCNICAS ECONOMÉTRICAS]{{\scshape {\huge TÉCNICAS ECONOMÉTRICAS}}\\\scshape {GUIA CASO PRACTICO.}}\\
+\author[Catalina García García]{Catalina García García }
+\institute[UGR]{Universidad de Granada }
+\usefonttheme[onlylarge]{structuresmallcapsserif}
+\useinnertheme{circles}
+\date{\centering{
+\includegraphics[height=20mm]{logo_ugr1}}}
+
+
+\begin{document}
+
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+
+
+%\AtBeginSection[] {
+%  \begin{frame}<beamer>
+%
+%    \frametitle{Índice de Contenidos}
+%    {\small
+%    \tableofcontents[current]}
+%  \end{frame}
+%}
+%\section<presentation>*{Índice de Contenidos}
+
+\begin{frame}[plain]
+  \frametitle{Índice de Contenidos}
+  \tableofcontents[part=1,pausesections]
+\end{frame}
+
+%\AtBeginSubsection[] {
+%  \begin{frame}<beamer>
+%    \frametitle{Índice de Contenidos}
+%    \tableofcontents[current]
+
+%  \end{frame}
+%}
+\part<presentation>{Main Talk}
+
+\section{Elección de tema}
+\begin{frame}
+En el ámbito socioeconómico se pueden tratar muchos temas
+clásicos desde la perspectiva de la Econometría (véase una lista en Pulido, 1987, p. 78),
+pero nuestro interés por un determinado tema puede aportar ese grano de originalidad.
+A la hora de plantearse la realización de un modelo econométrico hay que tener presente
+las siguientes etapas:
+\begin{enumerate}
+\item Delimitar el tema sobre el que se desea trabajar.
+\item Búsqueda de bibliografía básica sobre el tema.
+\item Especificación inicial del modelo.
+\item Disponibilidad de datos del fenómeno que se va a estudiar: temporales, corte transversal, espaciales o panel.
+\item Delimitar el ámbito de aplicación: tema de ámbito local o general en función de la disponibilidad de los datos.
+\item Seleccionar el método econométrico que se adapte al tema tratado y a los datos.
+\item Especificar nuestro grano de originalidad.
+\end{enumerate}
+\end{frame}
+
+\section{Recopilación datos}
+\begin{frame}
+\textbf{Revisión bibliográfica}\\
+\begin{enumerate}
+\item Buscar antecedentes sobre el tema seleccionado
+\item Realizar una selección de las principales referencias bibliográficas encontradas
+\item Realizaremos una especificación inicial del modelo tomando como base las
+fuentes bibliográficas seleccionadas.
+\end{enumerate}
+\textbf{Busqueda de datos}\\
+\begin{itemize}
+\item Las variables de nuestro modelo pueden ser cuantitativas o cualitativas,
+observables o variables proxy.
+\item Los datos pueden ser temporales, de corte transversal, espaciales o de panel.
+\item Los datos pueden obtenerse en soporte de papel o digital.Una forma cómoda de trabajar
+consiste en utilizar una hoja de cálculo y posteriormente importarla en el
+software econométrico que vayamos a utilizar.
+\item Hay que tener cuidado con la notación de la coma decimal.
+\item Hay que comprobar si hay datos perdidos o datos missing y cuál es valor que
+identifica a este tipo de dato.
+\item Si los datos son temporales hay que indicar el periodo de tiempo, y si los datos
+son de corte transversal o espacial hay que introducir una variable para
+identificar a cada individuo del fichero.
+\end{itemize}
+\end{frame}
+
+\section{Aplicación econométrica}
+\begin{frame}
+\begin{enumerate}
+\item Análisis exploratorio de los datos con el objetivo de buscar la posible presencia
+de normalidad, simetría, datos atípicos y relación entre variables.
+
+\item  El problema de la especificación o selección del modelo final: forma funcional y
+selección inicial de las variables que intervienen.
+\item  Si hay variables cualitativas hay que determinar cuántas variables ficticias hay
+que crear en función de los grupos a considerar.
+\item  Estimar el modelo por mínimos cuadrados ordinarios y realizar los contrastes
+sobre la significación de los parámetros del modelo.
+\item Realizar los contrastes del cumplimiento de las hipótesis básicas
+\item Seleccionar el modelo que mejor se adapte al fenómeno que estamos explicando.
+\tiny{\begin{itemize}
+\item El caso deseable es que todas las variables sean significativas, tengan el
+signo esperado y el $R^2$ sea significativo.
+\item El caso menos deseable es que ninguna variable sea significativa y, además,
+el $R^2$ no sea significativo.
+\item El caso normal se da cuando algunas variables presentan signos esperados,
+son significativas y el $R^2$ es significativo. La cuestión es decidir si las
+variables no significativas deben ser excluidas del modelo.
+\item Un caso menos normal se presenta cuando la mayoría de los coeficientes
+son no significativos y, sin embargo, el $R^2$ es muy significativo. Esto se
+puede deber a un problema de multicolinealidad.
+\end{itemize}}
+\end{enumerate}
+\end{frame}
+
+\section{Análisis econométrico}
+\begin{frame}
+\begin{enumerate}
+\item Estadísticos descriptivos básicos y matriz de correlaciones, con breves
+comentarios de los principales resultados.
+\item Gráficos que pongan de manifiesto las relaciones entre las variables o la
+evolución temporal de las mismas.
+\item Interpretación de los resultados del modelo finalmente seleccionado y de los
+contrastes del cumplimiento de las hipótesis básicas del modelo, mediante
+gráficos y test estadísticos.
+\item También se puede incluir un análisis de los datos atípicos.
+\end{enumerate}
+\end{frame}
+
+\section{Redacción de informe}
+\begin{frame}
+\begin{enumerate}
+\item Título y autores.
+\item Índice.
+\item Resumen
+\item Motivaciones
+\item Introducción
+\item Datos
+\item Resultados
+\begin{enumerate}[a.]
+\item Especificación del modelo poblacional con los parámetros y el término de
+perturbación.
+\item Explicación del modelo o modelos estimados y de los principales contrastes
+de significación realizados.
+\item Análisis del cumplimiento de las hipótesis básicas del modelo de regresión.
+\item  Método y criterios utilizados para seleccionar el modelo final.
+\item  Explicación detallada del modelo finalmente seleccionado.
+\item  Utilización en los apartados anteriores de las referencias bibliográficas, si es
+necesario, intentando conectar la introducción con los resultados obtenidos.
+\item  Método de estimación finalmente aplicado al modelo seleccionado
+\end{enumerate}
+
+\item Conclusiones
+\item Bibliografía
+\item Anexos
+\end{enumerate}
+\end{frame}
+
+\section{Caso práctico}
+\begin{frame}
+Suponiendo que la selección de variables y recopilación de datos esta hecha se importa los datos a R y se pide:
+\tiny{\begin{itemize}
+\item Realizar un análisis de los estadísticos descriptivos básicos de las variables mediante funciones como \texttt{summary()}. Comentar los resultados obtenidos.
+\item En el caso de variables cualitativas, identificar su naturaleza mediante \texttt{class()} o \texttt{is.factor()}. Si la variable no está definida como factor, transformarla utilizando la función \texttt{factor()}. Determinar el número de categorías (modalidades) mediante \texttt{levels()} y establecer la categoría de referencia, si procede, usando \texttt{relevel()}.  
+\item Analizar la relación entre la variable explicada y cada variable explicativa mediante gráficos de dispersión utilizando \texttt{plot()} o \texttt{ggplot()} (con \texttt{geom\_point()}). Comentar los patrones observados.
+\item Analizar la relación lineal entre las variables explicativas mediante la matriz de correlación, utilizando \texttt{cor()} y, opcionalmente, su representación gráfica con \texttt{corrplot()}. Comentar la magnitud y el signo de las correlaciones.
+\item A partir de los pasos anteriores, realizar una selección inicial de las variables explicativas y estimar distintos modelos de regresión mediante la función \texttt{lm()}, considerando diferentes combinaciones de variables.
+\item Analizar e interpretar los signos de los estimadores de los parámetros obtenidos con \texttt{summary(modelo)}, comentando si son coherentes con la teoría económica.
+\item Comparar los modelos estimados en términos de bondad de ajuste utilizando medidas como el $R^2$, el $R^2$ ajustado y el error estándar de la regresión, extraídos de \texttt{summary()}.
+\item Comparar los modelos en términos de significación individual de las variables explicativas mediante los estadísticos t y los p-valores proporcionados por \texttt{summary()}.
+\item Comparar los modelos en términos de significación global mediante el estadístico F del modelo, disponible también en \texttt{summary()} o mediante la función \texttt{anova()}.
+\item Seleccionar uno de los modelos estimados y representar gráficamente los residuos utilizando \texttt{plot(modelo)} o gráficos específicos como residuos frente a valores ajustados. Analizar la normalidad de los residuos mediante un histograma (\texttt{hist()}), un gráfico Q-Q (\texttt{qqnorm()}, \texttt{qqline()}) y, opcionalmente, contrastes formales como \texttt{shapiro.test()}. Comentar los resultados.
+\item Alternativamente, se puede partir del modelo (\texttt{modelo=lm()}) con todas las variables explicativas y usar las funciones \texttt{step} o \texttt{stepAIC} (paquete MASS) con selección hacia atrás ``backward'', hacia delante ``forward'' o mixta ``both''.
+\item Analizar la multicolinealidad del modelo seleccionado mediante el paquete \texttt{multiColl}
+\end{itemize}}
+\end{frame}
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+\end{document}
+

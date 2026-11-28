@@ -1,0 +1,74 @@
+---
+title: "Practica 2: Interpretación de los estimadores"
+author: "Catalina B. Garcia-García"
+output: html_document
+---
+
+Supongamos que queremos estimar para el periodo 1990-2024 cómo el
+consumo eléctrico (medido en gigavatio-hora GWh) en España depende de la
+renta per cápita (medido en euros) y del partido que gobernaba para lo
+que se ha creado una variable dicotómica ($D1$) que toma el valor 1 en
+los años en los que gobernaba el Partido Popular y 0 en caso contrario.
+
+```{r setup, include=FALSE}
+library(readxl)
+consumo_energia_espana_1990_2024 <- read_excel("bd4_consumoelectrico.xlsx")
+```
+
+El modelo general puede escribirse como:
+
+$$Consumoelectrico_t=\beta_1+\beta_2rentapercapita_t+\beta_3D1_t+u_t$$
+
+A continuación se explica cómo interpretar los coeficientes según la
+transformación de las variables.
+
+### Modelo nivel-nivel
+
+```{r}
+modelo_in_in=lm(Consumo_electrico~Renta+gobierno,data=consumo_energia_espana_1990_2024)
+summary(modelo_in_in)
+```
+
+En este modelo:
+
+$\beta_2$ indica el cambio absoluto en GWh por cada euro adicional de
+renta per cápita. $\beta_3$ indica la diferencia promedio en GWh entre
+los años que gobernaba el PP y los que no.
+
+### Modelo Log-Nivel
+
+```{r}
+modelo_log_in=lm(log(Consumo_electrico)~Renta+gobierno,data=consumo_energia_espana_1990_2024)
+summary(modelo_log_in)
+```
+
+En este modelo:
+
+$\beta_2$ mide el cambio porcentual aproximado en el consumo por cada
+euro adicional de renta. $\beta_3$ se interpreta como la diferencia
+porcentual exacta entre los años que gobernaba el PP y los que no.
+
+$$\% cambio=(e^\beta_3-1)\times100$$
+
+### Modelo Nivel-Log
+
+```{r}
+modelo_in_log=lm(Consumo_electrico~log(Renta)+gobierno,data=consumo_energia_espana_1990_2024)
+summary(modelo_in_log)
+```
+
+$\beta_2$ indica el cambio absoluto en GWh asociado a un aumento del 1%
+en renta per cápita. $\beta_3$ Igual que en Nivel-Nivel: diferencia
+absoluta entre los años que gobernaba el PP y los que no.
+
+### Modelo Log-Log (consumo y renta logarítmicas)
+
+```{r}
+modelo_log_log=lm(log(Consumo_electrico)~log(Renta)+              gobierno,data=consumo_energia_espana_1990_2024)
+summary(modelo_log_log)
+```
+
+$\beta_2$ es la elasticidad: porcentaje de cambio en consumo eléctrico
+ante un 1% de cambio en renta per cápita. $\beta_3$ Igual que en
+Log-Nivel: diferencia porcentual exacta entre los años que gobernaba el
+PP y los que no.
