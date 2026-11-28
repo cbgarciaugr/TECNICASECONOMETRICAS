@@ -1,7 +1,7 @@
 ---
 title: 'Presentación asignatura Técnicas Econométricas '
 author: "Catalina García García"
-date: "2025-12-1"
+date: "2025-11-30"
 output:
   pdf_document: default
   html_document: default
@@ -52,30 +52,29 @@ interpretar y comunicar.
 
 REGRESIÓN (Profesora: Catalina García García)
 
--   Sesión 1: El modelo de Regresión Lineal. Supuestos e Hipótesis. (*1
-    de diciembre*)
+-   Sesión 1: El modelo de Regresión Lineal. Supuestos e Hipótesis. (*30 de noviembre*)
 -   Sesión 2: El Procedimiento de Estimación Mínimo Cuadrático.
     Estimación Máximo Verosímil. (*1 de diciembre*)
 -   Sesión 3: Explotación de los Resultados de Estimación. Análisis de
-    la Varianza (ANOVA). Medidas de Ajuste y Diagnosis del Modelo. (*2
+    la Varianza (ANOVA). Medidas de Ajuste y Diagnosis del Modelo. (*15
     de diciembre*)
--   Casos prácticos desarrollados con software libre econométrico. (*2
+-   Casos prácticos desarrollados con software libre econométrico. (*15
     de diciembre*)
 
 INFERENCIA EN EL MODELO LINEAL (Profesora: Catalina García García)
 
 -   Sesión 4: El Papel de Supuesto de Normalidad de la las
     Perturbaciones. Distribución de los Estimadores de los Parámetros en
-    el Muestreo. (*9 de diciembre*)
+    el Muestreo. (*21 de diciembre*)
 
 -   Sesión 5: Inferencia en el Modelo de Regresión y Contraste de
-    Hipótesis. Estimación por Intervalo. Intervalos de Confianza. (*9 de
+    Hipótesis. Estimación por Intervalo. Intervalos de Confianza. (*21 de
     diciembre*)
 
--   Sesión 6: Multicolinealidad. (*15 de diciembre*)
+-   Sesión 6: Multicolinealidad. (*11 de enero*)
 
 -   Casos prácticos desarrollados con software libre econométrico
-    (Continuación) (*15 de diciembre*)
+    (Continuación) (*11 de enero*)
 
 TEMAS COMPLEMENTARIOS (Profesor Jorge Chica Olmo)
 
@@ -111,4 +110,4 @@ realizará teniendo en cuenta:
 
 3\. Trabajo y exposición (45%).
 
-La fecha prevista para el cuestionario y la presentación de trabajos es el **26 de enero de 2026**.
+La fecha prevista para el cuestionario y la presentación de trabajos es el **25 de enero de 2027**.
