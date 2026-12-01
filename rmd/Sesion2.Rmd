@@ -259,4 +259,231 @@ resume las distintas interpretaciones:
 
 : Resumen interpretación coeficientes
 
+## Variables dicotómicas
+
+### Introducción
+
+Hasta ahora hemos trabajado fundamentalmente con variables cuantitativas. Sin embargo, en muchas aplicaciones de economía, finanzas y contabilidad también resulta necesario incorporar al modelo información de carácter **cualitativo**.
+
+Por ejemplo, en el análisis de la rentabilidad empresarial puede ser interesante comprobar si las empresas presentan un comportamiento diferente dependiendo de la provincia en la que están ubicadas. Para ello, podemos introducir en el modelo variables dicotómicas, también denominadas **variables ficticias** o *dummies*.
+
+Una variable dicotómica únicamente puede tomar dos valores: **1 cuando se cumple una determinada característica y 0 cuando no se cumple**. De esta forma, permite incorporar al modelo información cualitativa.
+
+### Un ejemplo con dos categorías: empresas de Sevilla y del resto de Andalucía
+
+Para introducir esta idea, supongamos que queremos analizar si existen diferencias en el **ROA** entre las empresas cuya sede se encuentra en Sevilla y las empresas situadas en el resto de provincias andaluzas.
+
+Definimos la variable dicotómica:
+
+$$
+D_{SEV,i}=
+\begin{cases}
+1 & \text{si la empresa }i\text{ pertenece a Sevilla}\\
+0 & \text{si la empresa }i\text{ pertenece a otra provincia}
+\end{cases}
+$$
+
+Podemos plantear inicialmente el siguiente modelo:
+
+$$
+ROA_i=\beta_0+\beta_1D_{SEV,i}+u_i.
+$$
+
+En este caso, cuando una empresa no pertenece a Sevilla, $D_{SEV,i}=0$, por lo que:
+
+$$
+E(ROA_i|D_{SEV,i}=0)=\beta_0.
+$$
+
+Por el contrario, para una empresa situada en Sevilla, $D_{SEV,i}=1$, de manera que:
+
+$$
+E(ROA_i|D_{SEV,i}=1)=\beta_0+\beta_1.
+$$
+
+Por tanto, $\beta_0$ representa el **ROA medio esperado de las empresas que no pertenecen a Sevilla**, mientras que $\beta_1$ mide la **diferencia en el ROA medio entre las empresas de Sevilla y las del resto de Andalucía**.
+
+Esta interpretación permite entender las variables dicotómicas de una manera especialmente sencilla: **el coeficiente asociado a una variable dicotómica mide la diferencia respecto a la categoría que se ha tomado como referencia**.
+
+**Aplicación en R (Base de datos 2: El IBEX35)**
+
+```{r}
+library(readxl)
+library(dplyr)
+datos <- read_excel("data/BD_SABI.xlsx", sheet = "Datos")
+empresas_provincia <- datos %>%
+  count(PROVINCIA, name = "n_empresas") %>%
+  arrange(desc(n_empresas))
+
+empresas_provincia
+```
+
+```{r}
+datos <- datos %>%
+  mutate(
+    D_SEV = ifelse(PROVINCIA == "Sevilla", 1, 0)
+  )
+```
+
+Y se puede estimar el modelo:
+
+```{r}
+modelo_sevilla <- lm(ROA ~ D_SEV, data = datos)
+summary(modelo_sevilla)
+```
+
+### Variables dicotómicas junto con variables cuantitativas
+
+La variable dicotómica también puede incorporarse a un modelo que incluya otras variables explicativas cuantitativas. Por ejemplo, podemos analizar el ROA teniendo en cuenta el endeudamiento y la liquidez de las empresas:
+
+$$
+ROA_i=
+\beta_0+
+\beta_1D_{SEV,i}+
+\beta_2LEV_i+
+\beta_3LIQ_i+
+u_i.
+$$
+
+En este caso, para una empresa que no pertenece a Sevilla:
+
+$$
+E(ROA_i|D_{SEV,i}=0,LEV_i,LIQ_i)=\beta_0+\beta_2LEV_i+\beta_3LIQ_i.
+$$
+
+Para una empresa de Sevilla:
+
+$$
+E(ROA_i|D_{SEV,i}=1,LEV_i,LIQ_i)=\beta_0+\beta_1+\beta_2LEV_i+\beta_3LIQ_i.
+$$
+
+La interpretación de $\beta_1$ cambia ligeramente respecto al modelo anterior. Ahora representa la **diferencia esperada en el ROA entre una empresa de Sevilla y otra que no pertenece a Sevilla, manteniendo constantes el endeudamiento y la liquidez**.
+
+Por tanto, la variable dicotómica permite analizar si, una vez controladas las características financieras de las empresas, sigue existiendo una diferencia asociada a su localización.
+
+Este tipo de especificación resulta especialmente útil para distinguir entre una diferencia **bruta** entre grupos y una diferencia que permanece después de controlar por otras características relevantes.
+
+**Aplicación en R (Base de datos 2: El IBEX35)**
+
+Con la variable `D_SEV` ya creada, se puede estimar el modelo:
+
+```{r}
+modelo_sevilla_controles <- lm(ROA ~ ENDEUDAMIENTO + LIQUIDEZ_INMEDIATA + D_SEV, data = datos)
+summary(modelo_sevilla_controles)
+```
+
+### Variables cualitativas con más de dos categorías
+
+La situación cambia cuando la característica cualitativa que queremos introducir tiene más de dos categorías.
+
+En nuestro ejemplo, en lugar de distinguir únicamente entre Sevilla y el resto de Andalucía, podemos preguntarnos si el ROA difiere entre las **ocho provincias andaluzas**: Almería, Cádiz, Córdoba, Granada, Huelva, Jaén, Málaga y Sevilla. La provincia es, por tanto, una variable cualitativa con ocho categorías.
+
+Para incorporar esta información al modelo no introduciremos las ocho variables dicotómicas simultáneamente. Debemos seleccionar una de las categorías como **categoría de referencia** e introducir una variable dicotómica para cada una de las restantes.
+
+Por ejemplo, podemos tomar **Sevilla como categoría de referencia**. En ese caso, crearíamos siete variables dicotómicas:
+
+$$
+D_{ALM,i},D_{CAD,i},D_{COR,i},D_{GRA,i},
+D_{HUE,i},D_{JAE,i},D_{MAL,i}.
+$$
+
+Cada una toma el valor 1 cuando la empresa pertenece a la provincia correspondiente y 0 en caso contrario.
+
+El modelo podría expresarse como:
+
+$$
+\begin{aligned}
+ROA_i={}&\beta_0+
+\beta_1D_{ALM,i}+
+\beta_2D_{CAD,i}+
+\beta_3D_{COR,i}+
+\beta_4D_{GRA,i}\\
+&+\beta_5D_{HUE,i}+
+\beta_6D_{JAE,i}+
+\beta_7D_{MAL,i}
++u_i.
+\end{aligned}
+$$
+
+En este modelo, Sevilla es la **categoría de referencia**. Por tanto, si una empresa pertenece a Sevilla, todas las variables dicotómicas toman el valor 0 y:
+
+$$
+E(ROA_i|Sevilla)=\beta_0.
+$$
+
+Para una empresa de Almería, por ejemplo:
+
+$$
+E(ROA_i|Almería)=\beta_0+\beta_1.
+$$
+
+De manera análoga:
+
+$$
+E(ROA_i|Cádiz)=\beta_0+\beta_2,
+$$
+
+y así sucesivamente.
+
+Por tanto, cada coeficiente asociado a una provincia mide la **diferencia en el ROA respecto a Sevilla**, manteniendo constantes las demás variables incluidas en el modelo.
+
+Si además incluimos endeudamiento y liquidez, tendríamos:
+
+$$
+\begin{aligned}
+ROA_i={}&\beta_0+
+\beta_1D_{ALM,i}+\cdots+\beta_7D_{MAL,i}\\
+&+\beta_8LEV_i+\beta_9LIQ_i+u_i.
+\end{aligned}
+$$
+
+En este caso, los coeficientes de las variables provinciales permiten analizar si existen diferencias en el ROA entre las distintas provincias **una vez controlado el efecto del endeudamiento y la liquidez**.
+
+**Aplicación en R (Base de datos 2: El IBEX35)**
+
+```{r}
+datos <- datos %>%
+  mutate(
+    D_ALM = ifelse(PROVINCIA == "Almería", 1, 0),
+    D_CAD = ifelse(PROVINCIA == "Cádiz", 1, 0),
+    D_COR = ifelse(PROVINCIA == "Córdoba", 1, 0),
+    D_GRA = ifelse(PROVINCIA == "Granada", 1, 0),
+    D_HUE = ifelse(PROVINCIA == "Huelva", 1, 0),
+    D_JAE = ifelse(PROVINCIA == "Jaen", 1, 0),
+    D_MAL = ifelse(PROVINCIA == "Málaga", 1, 0)
+  )
+```
+
+Y se puede estimar el modelo:
+
+```{r}
+modelo_provincias <- lm(
+  ROA ~ ENDEUDAMIENTO + LIQUIDEZ_INMEDIATA +
+    D_ALM + D_CAD + D_COR + D_GRA +
+    D_HUE + D_JAE + D_MAL,
+  data = datos
+)
+
+summary(modelo_provincias)
+```
+
+### La trampa de las variables ficticias
+
+Al introducir una variable cualitativa hay que tener en cuenta el número de categorías que presenta. Si una variable tiene $m$ categorías, se introducen **$(m-1)$ variables dicotómicas**, dejando una categoría como referencia.
+
+En nuestro ejemplo, la provincia tiene ocho categorías, por lo que se introducen siete variables dicotómicas y Sevilla queda como categoría de referencia.
+
+La razón es que no podemos introducir simultáneamente las ocho variables provinciales junto con el término independiente. Para cada empresa, una y solo una de las ocho variables provinciales tomaría el valor 1, por lo que se cumpliría:
+
+$$
+D_{ALM,i}+D_{CAD,i}+D_{COR,i}+D_{GRA,i}
++D_{HUE,i}+D_{JAE,i}+D_{MAL,i}+D_{SEV,i}=1.
+$$
+
+Esta relación implica una combinación lineal exacta entre las variables dicotómicas y el término independiente, dando lugar a **colinealidad perfecta** y, por tanto, impidiendo estimar el modelo mediante MCO.
+
+Este problema se conoce como **trampa de las variables ficticias**.
+
+La solución consiste en eliminar una de las categorías y utilizarla como referencia. En nuestro ejemplo, al eliminar $D_{SEV}$, los coeficientes de las restantes provincias se interpretan siempre en comparación con Sevilla.
+
 ## 5. Referencias
