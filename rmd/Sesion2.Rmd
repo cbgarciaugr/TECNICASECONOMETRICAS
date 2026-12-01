@@ -259,7 +259,7 @@ resume las distintas interpretaciones:
 
 : Resumen interpretación coeficientes
 
-## Variables dicotómicas
+## 5.Variables dicotómicas
 
 ### Introducción
 
@@ -486,4 +486,4 @@ Este problema se conoce como **trampa de las variables ficticias**.
 
 La solución consiste en eliminar una de las categorías y utilizarla como referencia. En nuestro ejemplo, al eliminar $D_{SEV}$, los coeficientes de las restantes provincias se interpretan siempre en comparación con Sevilla.
 
-## 5. Referencias
+## 6. Referencias
