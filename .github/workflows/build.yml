@@ -1,0 +1,21 @@
+name: Regenerar material
+on:
+  push:
+    paths: ['rmd/**', 'build.py', 'ayudas.py', 'estilo.css', 'app.js']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: r-lib/actions/setup-pandoc@v2
+      - run: pip install beautifulsoup4
+      - run: python build.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add docs/index.html
+          git diff --cached --quiet || (git commit -m "Regenerar docs/index.html" && git push)
