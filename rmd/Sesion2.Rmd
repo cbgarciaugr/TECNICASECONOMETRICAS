@@ -259,7 +259,7 @@ resume las distintas interpretaciones:
 
 : Resumen interpretación coeficientes
 
-## Variables dicotómicas
+## 5. Variables dicotómicas
 
 ### Introducción
 
