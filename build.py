@@ -182,6 +182,7 @@ def main():
       ("data7-2.csv", "Práctica 4"),
       ("data3-11.txt", "Sesión 4 (ejemplo de Ramanathan 3-11)"),
       ("Wissel.txt, data9-1.txt, intqrt.txt", "Sesión 6 (ejemplos de multicolinealidad)"),
+      ("BD_SABI.xlsx", "Sesión 2 (variables dicotómicas)"),
     ]
     files_tbl = "".join(f"<tr><td><code>{a}</code></td><td>{b}</td></tr>" for a, b in files_rows)
 
